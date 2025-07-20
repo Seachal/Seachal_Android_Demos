@@ -21,22 +21,30 @@
     <declare-styleable name="OrangeProgressBar">
         <!-- 进度条高度 (px) -->
         <attr name="progressBarHeight" format="dimension" />
-        <!-- 指示器大小 (px) -->
-        <attr name="thumbSize" format="dimension" />
+        
+        <!-- 指示器尺寸配置 -->
+        <attr name="thumbSize" format="dimension" />              <!-- 整体指示器大小（包含投影） -->
+        <attr name="thumbInnerRadius" format="dimension" />       <!-- 内圆半径 -->
+        <attr name="thumbRingWidth" format="dimension" />         <!-- 白色圆环宽度 -->
+        <attr name="thumbShadowRadius" format="dimension" />      <!-- 投影/光晕半径 -->
+        
         <!-- 当前进度 -->
         <attr name="orangeProgress" format="integer" />
         <!-- 最大进度 -->
         <attr name="orangeMaxProgress" format="integer" />
-        <!-- 进度颜色 (单色模式，与渐变模式互斥) -->
-        <attr name="progressColor" format="color" />
-        <!-- 进度渐变起始颜色 (渐变模式) -->
-        <attr name="progressStartColor" format="color" />
-        <!-- 进度渐变结束颜色 (渐变模式) -->
-        <attr name="progressEndColor" format="color" />
-        <!-- 背景颜色 -->
-        <attr name="progressBackgroundColor" format="color" />
-        <!-- 指示器颜色 -->
-        <attr name="thumbColor" format="color" />
+        
+        <!-- 进度颜色配置 -->
+        <attr name="progressColor" format="color" />              <!-- 单色模式的进度颜色 -->
+        <attr name="progressStartColor" format="color" />         <!-- 渐变模式起始颜色 -->
+        <attr name="progressEndColor" format="color" />           <!-- 渐变模式结束颜色 -->
+        <attr name="progressBackgroundColor" format="color" />    <!-- 背景轨道颜色 -->
+        
+        <!-- 指示器颜色配置 -->
+        <attr name="thumbColor" format="color" />                 <!-- 内圆颜色（单色模式） -->
+        <attr name="thumbStartColor" format="color" />            <!-- 内圆渐变起始颜色 -->
+        <attr name="thumbEndColor" format="color" />              <!-- 内圆渐变结束颜色 -->
+        <attr name="thumbRingColor" format="color" />             <!-- 白色圆环颜色 -->
+        <attr name="thumbShadowColor" format="color" />           <!-- 投影/光晕颜色 -->
     </declare-styleable>
 
     <!--WheelView 属性-->

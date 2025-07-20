@@ -24,27 +24,45 @@ class OrangeProgressBar @JvmOverloads constructor(
 
     // 可配置的属性
     private var progressBarHeight: Float = 16f // 进度条高度 (px)
-    private var thumbSize: Float = 20f // 指示器大小 (px)
+    
+    // 指示器尺寸属性
+    private var thumbSize: Float = 32f          // 整体指示器大小（包含投影）(px)
+    private var thumbInnerRadius: Float = 6f    // 内圆半径 (px)
+    private var thumbRingWidth: Float = 3f      // 白色圆环宽度 (px)
+    private var thumbShadowRadius: Float = 8f   // 投影/光晕半径 (px)
+    
     private var progress: Int = 0 // 当前进度
     private var maxProgress: Int = 100 // 最大进度
+    
+    // 进度条颜色属性
     private var progressColor: Int = Color.parseColor("#FF8A50") // 进度色（单色模式）
     private var progressStartColor: Int = 0 // 渐变起始色
     private var progressEndColor: Int = 0 // 渐变结束色
     private var progressBackgroundColor: Int = Color.parseColor("#EEEEEE") // 背景色
-    private var thumbColor: Int = Color.parseColor("#FF5722") // 指示器颜色
+    
+    // 指示器颜色属性
+    private var thumbColor: Int = Color.parseColor("#FF5722") // 内圆颜色（单色模式）
+    private var thumbStartColor: Int = 0  // 内圆渐变起始颜色
+    private var thumbEndColor: Int = 0    // 内圆渐变结束颜色
+    private var thumbRingColor: Int = Color.parseColor("#FFFFFF") // 白色圆环颜色
+    private var thumbShadowColor: Int = Color.parseColor("#FFB366") // 投影/光晕颜色
     
     // 渐变模式标志
     private var useGradientMode: Boolean = false
+    private var useThumbGradientMode: Boolean = false
     
     // 画笔
     private val backgroundPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val progressPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val thumbPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val thumbShadowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val thumbInnerPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    
+    // 指示器画笔（三层结构）
+    private val thumbShadowPaint = Paint(Paint.ANTI_ALIAS_FLAG)  // 投影/光晕画笔
+    private val thumbRingPaint = Paint(Paint.ANTI_ALIAS_FLAG)    // 白色圆环画笔
+    private val thumbInnerPaint = Paint(Paint.ANTI_ALIAS_FLAG)   // 内圆画笔
     
     // 渐变着色器
     private var progressGradient: LinearGradient? = null
+    private var thumbGradient: RadialGradient? = null
     
     init {
         // 读取自定义属性
@@ -52,17 +70,27 @@ class OrangeProgressBar @JvmOverloads constructor(
             val typedArray = context.obtainStyledAttributes(attrs, R.styleable.OrangeProgressBar)
             try {
                 progressBarHeight = typedArray.getDimension(R.styleable.OrangeProgressBar_progressBarHeight, 16f)
-                thumbSize = typedArray.getDimension(R.styleable.OrangeProgressBar_thumbSize, 20f)
+                thumbSize = typedArray.getDimension(R.styleable.OrangeProgressBar_thumbSize, 32f)
+                thumbInnerRadius = typedArray.getDimension(R.styleable.OrangeProgressBar_thumbInnerRadius, 6f)
+                thumbRingWidth = typedArray.getDimension(R.styleable.OrangeProgressBar_thumbRingWidth, 3f)
+                thumbShadowRadius = typedArray.getDimension(R.styleable.OrangeProgressBar_thumbShadowRadius, 8f)
+                
                 progress = typedArray.getInt(R.styleable.OrangeProgressBar_orangeProgress, 0)
                 maxProgress = typedArray.getInt(R.styleable.OrangeProgressBar_orangeMaxProgress, 100)
                 progressColor = typedArray.getColor(R.styleable.OrangeProgressBar_progressColor, Color.parseColor("#FF8A50"))
                 progressStartColor = typedArray.getColor(R.styleable.OrangeProgressBar_progressStartColor, 0)
                 progressEndColor = typedArray.getColor(R.styleable.OrangeProgressBar_progressEndColor, 0)
                 progressBackgroundColor = typedArray.getColor(R.styleable.OrangeProgressBar_progressBackgroundColor, Color.parseColor("#EEEEEE"))
+                
                 thumbColor = typedArray.getColor(R.styleable.OrangeProgressBar_thumbColor, Color.parseColor("#FF5722"))
+                thumbStartColor = typedArray.getColor(R.styleable.OrangeProgressBar_thumbStartColor, 0)
+                thumbEndColor = typedArray.getColor(R.styleable.OrangeProgressBar_thumbEndColor, 0)
+                thumbRingColor = typedArray.getColor(R.styleable.OrangeProgressBar_thumbRingColor, Color.parseColor("#FFFFFF"))
+                thumbShadowColor = typedArray.getColor(R.styleable.OrangeProgressBar_thumbShadowColor, Color.parseColor("#FFB366"))
                 
                 // 判断是否使用渐变模式
                 useGradientMode = progressStartColor != 0 && progressEndColor != 0
+                useThumbGradientMode = thumbStartColor != 0 && thumbEndColor != 0
             } finally {
                 typedArray.recycle()
             }
@@ -86,22 +114,22 @@ class OrangeProgressBar @JvmOverloads constructor(
             style = Paint.Style.FILL
         }
         
-        // 指示器画笔
-        thumbPaint.apply {
-            color = thumbColor
-            style = Paint.Style.FILL
-        }
-        
         // 指示器阴影画笔
         thumbShadowPaint.apply {
-            color = Color.argb(50, 0, 0, 0) // 半透明黑色阴影
+            color = thumbShadowColor
             style = Paint.Style.FILL
-            maskFilter = BlurMaskFilter(4f, BlurMaskFilter.Blur.NORMAL)
+            maskFilter = BlurMaskFilter(thumbShadowRadius, BlurMaskFilter.Blur.NORMAL)
         }
         
-        // 指示器内圈画笔
+        // 指示器白色圆环画笔
+        thumbRingPaint.apply {
+            color = thumbRingColor
+            style = Paint.Style.FILL
+        }
+        
+        // 指示器内圆画笔
         thumbInnerPaint.apply {
-            color = Color.WHITE
+            color = thumbColor
             style = Paint.Style.FILL
         }
     }
@@ -136,6 +164,35 @@ class OrangeProgressBar @JvmOverloads constructor(
                 )
             }
             progressPaint.shader = progressGradient
+        }
+    }
+    
+    /**
+     * 创建指示器渐变效果
+     * 支持两种模式：
+     * 1. 渐变模式：使用 thumbStartColor 和 thumbEndColor
+     * 2. 单色模式：基于 thumbColor 自动生成渐变
+     */
+    private fun createThumbGradient(centerX: Float, centerY: Float) {
+        if (thumbSize > 0) {
+            if (useThumbGradientMode) {
+                // 渐变模式：使用设计师提供的精确颜色
+                thumbGradient = RadialGradient(
+                    centerX, centerY, thumbSize / 2,
+                    intArrayOf(thumbStartColor, thumbEndColor),
+                    null,
+                    Shader.TileMode.CLAMP
+                )
+            } else {
+                // 单色模式：基于 thumbColor 自动生成渐变
+                thumbGradient = RadialGradient(
+                    centerX, centerY, thumbSize / 2,
+                    intArrayOf(thumbColor, thumbColor), // 两个相同的颜色
+                    null,
+                    Shader.TileMode.CLAMP
+                )
+            }
+            thumbInnerPaint.shader = thumbGradient
         }
     }
     
@@ -198,16 +255,23 @@ class OrangeProgressBar @JvmOverloads constructor(
         val barWidth = width - paddingLeft - paddingRight
         val thumbX = paddingLeft + barWidth * progressRatio
         val thumbY = height / 2f
-        val thumbRadius = thumbSize / 2
         
-        // 绘制阴影
-        canvas.drawCircle(thumbX + 2f, thumbY + 2f, thumbRadius, thumbShadowPaint)
+        // 创建指示器渐变效果
+        createThumbGradient(thumbX, thumbY)
         
-        // 绘制指示器外圈
-        canvas.drawCircle(thumbX, thumbY, thumbRadius, thumbPaint)
+        // 第一层：绘制投影/光晕（最大半径，带模糊效果）
+        if (thumbShadowRadius > 0) {
+            canvas.drawCircle(thumbX, thumbY, thumbShadowRadius, thumbShadowPaint)
+        }
         
-        // 绘制指示器内圈（白色）
-        canvas.drawCircle(thumbX, thumbY, thumbRadius * 0.6f, thumbInnerPaint)
+        // 第二层：绘制白色圆环（中等半径）
+        val ringOuterRadius = thumbInnerRadius + thumbRingWidth
+        if (thumbRingWidth > 0) {
+            canvas.drawCircle(thumbX, thumbY, ringOuterRadius, thumbRingPaint)
+        }
+        
+        // 第三层：绘制内圆（最小半径，带渐变）
+        canvas.drawCircle(thumbX, thumbY, thumbInnerRadius, thumbInnerPaint)
     }
     
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -283,6 +347,48 @@ class OrangeProgressBar @JvmOverloads constructor(
     }
     
     /**
+     * 设置指示器内圆半径 (px)
+     * @param radius 半径值
+     */
+    fun setThumbInnerRadius(radius: Float) {
+        this.thumbInnerRadius = Math.max(1f, radius)
+        invalidate()
+    }
+    
+    /**
+     * 获取指示器内圆半径
+     */
+    fun getThumbInnerRadius(): Float = thumbInnerRadius
+    
+    /**
+     * 设置指示器圆环宽度 (px)
+     * @param width 宽度值
+     */
+    fun setThumbRingWidth(width: Float) {
+        this.thumbRingWidth = Math.max(0f, width)
+        invalidate()
+    }
+    
+    /**
+     * 获取指示器圆环宽度
+     */
+    fun getThumbRingWidth(): Float = thumbRingWidth
+    
+    /**
+     * 设置指示器投影半径 (px)
+     * @param radius 半径值
+     */
+    fun setThumbShadowRadius(radius: Float) {
+        this.thumbShadowRadius = Math.max(0f, radius)
+        invalidate()
+    }
+    
+    /**
+     * 获取指示器投影半径
+     */
+    fun getThumbShadowRadius(): Float = thumbShadowRadius
+    
+    /**
      * 设置进度颜色
      * @param color 颜色值
      */
@@ -344,12 +450,14 @@ class OrangeProgressBar @JvmOverloads constructor(
     fun getProgressBackgroundColor(): Int = progressBackgroundColor
     
     /**
-     * 设置指示器颜色
+     * 设置指示器颜色（单色模式）
      * @param color 颜色值
      */
     fun setThumbColor(color: Int) {
         this.thumbColor = color
-        thumbPaint.color = color
+        this.useThumbGradientMode = false // 切换到单色模式
+        // 重新创建渐变效果
+        createThumbGradient(width.toFloat() / 2, height.toFloat() / 2) // 重新计算中心点
         invalidate()
     }
     
@@ -357,6 +465,65 @@ class OrangeProgressBar @JvmOverloads constructor(
      * 获取指示器颜色
      */
     fun getThumbColor(): Int = thumbColor
+    
+    /**
+     * 设置指示器渐变颜色（精确设计模式）
+     * @param startColor 起始颜色
+     * @param endColor 结束颜色
+     */
+    fun setThumbGradientColors(startColor: Int, endColor: Int) {
+        this.thumbStartColor = startColor
+        this.thumbEndColor = endColor
+        this.useThumbGradientMode = true // 切换到渐变模式
+        // 重新创建渐变效果
+        createThumbGradient(width.toFloat() / 2, height.toFloat() / 2)
+        invalidate()
+    }
+    
+    /**
+     * 获取指示器渐变起始颜色
+     */
+    fun getThumbStartColor(): Int = thumbStartColor
+    
+    /**
+     * 获取指示器渐变结束颜色
+     */
+    fun getThumbEndColor(): Int = thumbEndColor
+    
+    /**
+     * 检查指示器是否使用渐变模式
+     */
+    fun isThumbGradientMode(): Boolean = useThumbGradientMode
+    
+    /**
+     * 设置指示器圆环颜色
+     * @param color 颜色值
+     */
+    fun setThumbRingColor(color: Int) {
+        this.thumbRingColor = color
+        thumbRingPaint.color = color
+        invalidate()
+    }
+    
+    /**
+     * 获取指示器圆环颜色
+     */
+    fun getThumbRingColor(): Int = thumbRingColor
+    
+    /**
+     * 设置指示器投影颜色
+     * @param color 颜色值
+     */
+    fun setThumbShadowColor(color: Int) {
+        this.thumbShadowColor = color
+        thumbShadowPaint.color = color
+        invalidate()
+    }
+    
+    /**
+     * 获取指示器投影颜色
+     */
+    fun getThumbShadowColor(): Int = thumbShadowColor
     
     /**
      * 同时设置三个主要颜色
@@ -371,10 +538,11 @@ class OrangeProgressBar @JvmOverloads constructor(
         
         // 更新画笔
         backgroundPaint.color = progressBackgroundColor
-        thumbPaint.color = thumbColor
+        thumbInnerPaint.color = thumbColor
         
         // 重新创建渐变效果
         createProgressGradient(width.toFloat())
+        createThumbGradient(width.toFloat() / 2, height.toFloat() / 2)
         
         invalidate()
     }

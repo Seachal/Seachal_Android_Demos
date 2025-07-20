@@ -21,13 +21,12 @@ class OrangeProgressBarDemoActivity : AppCompatActivity() {
     private lateinit var orangeProgressBar2: OrangeProgressBar
     private lateinit var orangeProgressBar3: OrangeProgressBar
     private lateinit var orangeProgressBar4: OrangeProgressBar
-    private lateinit var orangeProgressBar5: OrangeProgressBar
     
     private lateinit var seekBarController: SeekBar
     private lateinit var tvProgress: TextView
     private lateinit var btnSetProgress: Button
-    private lateinit var btnAnimate: Button
     private lateinit var btnReset: Button
+    private lateinit var btnAnimate: Button
     private lateinit var btnChangeColors: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -45,7 +44,6 @@ class OrangeProgressBarDemoActivity : AppCompatActivity() {
         orangeProgressBar2 = findViewById(R.id.orange_progress_bar_2)
         orangeProgressBar3 = findViewById(R.id.orange_progress_bar_3)
         orangeProgressBar4 = findViewById(R.id.orange_progress_bar_4)
-        orangeProgressBar5 = findViewById(R.id.orange_progress_bar_5)
         
         // 控制组件
         seekBarController = findViewById(R.id.seek_bar_controller)
@@ -129,7 +127,6 @@ class OrangeProgressBarDemoActivity : AppCompatActivity() {
         orangeProgressBar2.setProgress(progress)
         orangeProgressBar3.setProgress(progress)
         orangeProgressBar4.setProgress(progress)
-        orangeProgressBar5.setProgress(progress)
         updateProgressText(progress)
     }
     
@@ -179,13 +176,9 @@ class OrangeProgressBarDemoActivity : AppCompatActivity() {
         orangeProgressBar3.setProgressColor(colors[randomIndex3])
         orangeProgressBar3.setProgressBackgroundColor(backgrounds[randomIndex3])
         
-        // 第4、5个进度条使用渐变模式
+        // 第4个进度条使用渐变模式
         val randomGradient4 = gradientColors[gradientColors.indices.random()]
         orangeProgressBar4.setProgressGradientColors(randomGradient4.first, randomGradient4.second)
         orangeProgressBar4.setProgressBackgroundColor(backgrounds[backgrounds.indices.random()])
-        
-        val randomGradient5 = gradientColors[gradientColors.indices.random()]
-        orangeProgressBar5.setProgressGradientColors(randomGradient5.first, randomGradient5.second)
-        orangeProgressBar5.setProgressBackgroundColor(backgrounds[backgrounds.indices.random()])
     }
 } 

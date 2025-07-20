@@ -157,7 +157,15 @@
                 app:orangeMaxProgress="100"
                 app:orangeProgress="30"
                 app:progressBarHeight="@dimen/dp_px_22"
-                app:thumbSize="@dimen/dp_px_40" />
+                app:thumbSize="@dimen/dp_px_60"
+                app:thumbInnerRadius="@dimen/dp_px_15"
+                app:thumbRingWidth="@dimen/dp_px_7"
+                app:thumbShadowRadius="@dimen/dp_px_22"
+                app:thumbStartColor="#FF9900"
+                app:thumbEndColor="#FF3D00"
+                app:progressStartColor="#FF9900"
+                app:progressEndColor="#FF3D00"
+                />
 
         </LinearLayout>
 
