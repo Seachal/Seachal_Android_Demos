@@ -27,8 +27,12 @@
         <attr name="orangeProgress" format="integer" />
         <!-- 最大进度 -->
         <attr name="orangeMaxProgress" format="integer" />
-        <!-- 进度颜色 -->
+        <!-- 进度颜色 (单色模式，与渐变模式互斥) -->
         <attr name="progressColor" format="color" />
+        <!-- 进度渐变起始颜色 (渐变模式) -->
+        <attr name="progressStartColor" format="color" />
+        <!-- 进度渐变结束颜色 (渐变模式) -->
+        <attr name="progressEndColor" format="color" />
         <!-- 背景颜色 -->
         <attr name="progressBackgroundColor" format="color" />
         <!-- 指示器颜色 -->

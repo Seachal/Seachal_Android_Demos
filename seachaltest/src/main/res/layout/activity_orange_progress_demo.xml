@@ -133,10 +133,55 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="✨ 支持三个颜色属性的完全自定义：\n• progressColor - 进度颜色\n• progressBackgroundColor - 背景颜色\n• thumbColor - 指示器颜色\n\n可以在 XML 中设置，也可以通过代码动态修改"
+        android:text="✨ 支持两种颜色模式的完全自定义：\n\n📊 单色模式：\n• progressColor - 进度颜色（自动生成渐变）\n\n🌈 渐变模式（推荐）：\n• progressStartColor - 起始颜色\n• progressEndColor - 结束颜色\n\n🎨 通用属性：\n• progressBackgroundColor - 背景颜色\n• thumbColor - 指示器颜色\n\n可以在 XML 中设置，也可以通过代码动态修改"
         android:textSize="12sp"
         android:textColor="#999999"
         android:lineSpacingExtra="2dp"
         android:layout_marginTop="16dp" />
+
+        <!-- 示例4：渐变模式 - 蓝紫渐变 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="24dp"
+            android:background="@drawable/card_bg"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:text="🌈 示例4：渐变模式 - 蓝紫渐变"
+                android:textColor="@color/text_black"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:text="使用设计师提供的精确起始和结束颜色"
+                android:textColor="@color/text_gray"
+                android:textSize="12sp" />
+
+            <com.seachal.seachaltest.customview.OrangeProgressBar
+                android:id="@+id/orange_progress_bar_4"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="8dp"
+                app:progressBarHeight="18dp"
+                app:thumbSize="22dp"
+                app:orangeProgress="65"
+                app:orangeMaxProgress="100"
+                app:progressStartColor="#667eea"
+                app:progressEndColor="#764ba2"
+                app:progressBackgroundColor="#F0F0F0"
+                app:thumbColor="#5a67d8" />
+
+        </LinearLayout>
+
+
+        <!-- 操作按钮 -->
 
 </LinearLayout> 

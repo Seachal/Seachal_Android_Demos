@@ -278,6 +278,49 @@
 
         </LinearLayout>
 
+        <!-- 示例5：渐变模式 - 红橙渐变 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="24dp"
+            android:background="@drawable/card_bg"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:text="🔥 示例5：渐变模式 - 红橙渐变"
+                android:textColor="@color/text_black"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:text="热情的红橙渐变，适合强调重要进度"
+                android:textColor="@color/text_gray"
+                android:textSize="12sp" />
+
+            <com.seachal.seachaltest.customview.OrangeProgressBar
+                android:id="@+id/orange_progress_bar_5"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="8dp"
+                app:progressBarHeight="20dp"
+                app:thumbSize="26dp"
+                app:orangeProgress="85"
+                app:orangeMaxProgress="100"
+                app:progressStartColor="#FF9900"
+                app:progressEndColor="#FF3D00"
+                app:progressBackgroundColor="#FFF0F0"
+                app:thumbColor="#e53e3e" />
+
+        </LinearLayout>
+
+
         <!-- 使用说明 -->
         <LinearLayout
             android:layout_width="match_parent"

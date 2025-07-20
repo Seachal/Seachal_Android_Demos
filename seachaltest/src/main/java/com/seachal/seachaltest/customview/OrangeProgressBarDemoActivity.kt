@@ -21,6 +21,7 @@ class OrangeProgressBarDemoActivity : AppCompatActivity() {
     private lateinit var orangeProgressBar2: OrangeProgressBar
     private lateinit var orangeProgressBar3: OrangeProgressBar
     private lateinit var orangeProgressBar4: OrangeProgressBar
+    private lateinit var orangeProgressBar5: OrangeProgressBar
     
     private lateinit var seekBarController: SeekBar
     private lateinit var tvProgress: TextView
@@ -44,6 +45,7 @@ class OrangeProgressBarDemoActivity : AppCompatActivity() {
         orangeProgressBar2 = findViewById(R.id.orange_progress_bar_2)
         orangeProgressBar3 = findViewById(R.id.orange_progress_bar_3)
         orangeProgressBar4 = findViewById(R.id.orange_progress_bar_4)
+        orangeProgressBar5 = findViewById(R.id.orange_progress_bar_5)
         
         // 控制组件
         seekBarController = findViewById(R.id.seek_bar_controller)
@@ -127,6 +129,7 @@ class OrangeProgressBarDemoActivity : AppCompatActivity() {
         orangeProgressBar2.setProgress(progress)
         orangeProgressBar3.setProgress(progress)
         orangeProgressBar4.setProgress(progress)
+        orangeProgressBar5.setProgress(progress)
         updateProgressText(progress)
     }
     
@@ -153,8 +156,18 @@ class OrangeProgressBarDemoActivity : AppCompatActivity() {
             Color.parseColor("#FFEBEE")  // 浅红
         )
         
-        val randomIndex = colors.indices.random()
+        // 渐变色组合
+        val gradientColors = arrayOf(
+            Pair(Color.parseColor("#667eea"), Color.parseColor("#764ba2")), // 蓝紫渐变
+            Pair(Color.parseColor("#ff416c"), Color.parseColor("#ff4b2b")), // 红橙渐变
+            Pair(Color.parseColor("#11998e"), Color.parseColor("#38ef7d")), // 青绿渐变
+            Pair(Color.parseColor("#fc466b"), Color.parseColor("#3f5efb")), // 红蓝渐变
+            Pair(Color.parseColor("#ffeaa7"), Color.parseColor("#fab1a0")), // 黄橙渐变
+            Pair(Color.parseColor("#a8edea"), Color.parseColor("#fed6e3"))  // 青粉渐变
+        )
         
+        // 前三个进度条使用单色模式
+        val randomIndex = colors.indices.random()
         orangeProgressBar1.setProgressColor(colors[randomIndex])
         orangeProgressBar1.setProgressBackgroundColor(backgrounds[randomIndex])
         
@@ -166,8 +179,13 @@ class OrangeProgressBarDemoActivity : AppCompatActivity() {
         orangeProgressBar3.setProgressColor(colors[randomIndex3])
         orangeProgressBar3.setProgressBackgroundColor(backgrounds[randomIndex3])
         
-        val randomIndex4 = colors.indices.random()
-        orangeProgressBar4.setProgressColor(colors[randomIndex4])
-        orangeProgressBar4.setProgressBackgroundColor(backgrounds[randomIndex4])
+        // 第4、5个进度条使用渐变模式
+        val randomGradient4 = gradientColors[gradientColors.indices.random()]
+        orangeProgressBar4.setProgressGradientColors(randomGradient4.first, randomGradient4.second)
+        orangeProgressBar4.setProgressBackgroundColor(backgrounds[backgrounds.indices.random()])
+        
+        val randomGradient5 = gradientColors[gradientColors.indices.random()]
+        orangeProgressBar5.setProgressGradientColors(randomGradient5.first, randomGradient5.second)
+        orangeProgressBar5.setProgressBackgroundColor(backgrounds[backgrounds.indices.random()])
     }
 } 

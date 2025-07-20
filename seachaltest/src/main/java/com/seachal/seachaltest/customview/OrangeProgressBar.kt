@@ -27,9 +27,14 @@ class OrangeProgressBar @JvmOverloads constructor(
     private var thumbSize: Float = 20f // 指示器大小 (px)
     private var progress: Int = 0 // 当前进度
     private var maxProgress: Int = 100 // 最大进度
-    private var progressColor: Int = Color.parseColor("#FF8A50") // 进度色
+    private var progressColor: Int = Color.parseColor("#FF8A50") // 进度色（单色模式）
+    private var progressStartColor: Int = 0 // 渐变起始色
+    private var progressEndColor: Int = 0 // 渐变结束色
     private var progressBackgroundColor: Int = Color.parseColor("#EEEEEE") // 背景色
     private var thumbColor: Int = Color.parseColor("#FF5722") // 指示器颜色
+    
+    // 渐变模式标志
+    private var useGradientMode: Boolean = false
     
     // 画笔
     private val backgroundPaint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -51,8 +56,13 @@ class OrangeProgressBar @JvmOverloads constructor(
                 progress = typedArray.getInt(R.styleable.OrangeProgressBar_orangeProgress, 0)
                 maxProgress = typedArray.getInt(R.styleable.OrangeProgressBar_orangeMaxProgress, 100)
                 progressColor = typedArray.getColor(R.styleable.OrangeProgressBar_progressColor, Color.parseColor("#FF8A50"))
+                progressStartColor = typedArray.getColor(R.styleable.OrangeProgressBar_progressStartColor, 0)
+                progressEndColor = typedArray.getColor(R.styleable.OrangeProgressBar_progressEndColor, 0)
                 progressBackgroundColor = typedArray.getColor(R.styleable.OrangeProgressBar_progressBackgroundColor, Color.parseColor("#EEEEEE"))
                 thumbColor = typedArray.getColor(R.styleable.OrangeProgressBar_thumbColor, Color.parseColor("#FF5722"))
+                
+                // 判断是否使用渐变模式
+                useGradientMode = progressStartColor != 0 && progressEndColor != 0
             } finally {
                 typedArray.recycle()
             }
@@ -98,21 +108,33 @@ class OrangeProgressBar @JvmOverloads constructor(
     
     /**
      * 创建进度条渐变效果
-     * 基于当前的 progressColor 生成渐变色
+     * 支持两种模式：
+     * 1. 渐变模式：使用 progressStartColor 和 progressEndColor
+     * 2. 单色模式：基于 progressColor 自动生成渐变
      */
     private fun createProgressGradient(width: Float) {
         if (width > 0) {
-            // 根据 progressColor 生成渐变色
-            val baseColor = progressColor
-            val startColor = adjustColorBrightness(baseColor, 1.1f) // 稍微亮一点
-            val endColor = adjustColorBrightness(baseColor, 0.8f) // 稍微暗一点
-            
-            progressGradient = LinearGradient(
-                0f, 0f, width, 0f,
-                intArrayOf(startColor, baseColor, endColor),
-                null,
-                Shader.TileMode.CLAMP
-            )
+            if (useGradientMode) {
+                // 渐变模式：使用设计师提供的精确颜色
+                progressGradient = LinearGradient(
+                    0f, 0f, width, 0f,
+                    intArrayOf(progressStartColor, progressEndColor),
+                    null,
+                    Shader.TileMode.CLAMP
+                )
+            } else {
+                // 单色模式：基于 progressColor 自动生成渐变
+                val baseColor = progressColor
+                val startColor = adjustColorBrightness(baseColor, 1.1f) // 稍微亮一点
+                val endColor = adjustColorBrightness(baseColor, 0.8f) // 稍微暗一点
+                
+                progressGradient = LinearGradient(
+                    0f, 0f, width, 0f,
+                    intArrayOf(startColor, baseColor, endColor),
+                    null,
+                    Shader.TileMode.CLAMP
+                )
+            }
             progressPaint.shader = progressGradient
         }
     }
@@ -266,6 +288,7 @@ class OrangeProgressBar @JvmOverloads constructor(
      */
     fun setProgressColor(color: Int) {
         this.progressColor = color
+        this.useGradientMode = false // 切换到单色模式
         // 重新创建渐变效果
         createProgressGradient(width.toFloat())
         invalidate()
@@ -275,6 +298,35 @@ class OrangeProgressBar @JvmOverloads constructor(
      * 获取进度颜色
      */
     fun getProgressColor(): Int = progressColor
+    
+    /**
+     * 设置进度渐变颜色（精确设计模式）
+     * @param startColor 起始颜色
+     * @param endColor 结束颜色
+     */
+    fun setProgressGradientColors(startColor: Int, endColor: Int) {
+        this.progressStartColor = startColor
+        this.progressEndColor = endColor
+        this.useGradientMode = true // 切换到渐变模式
+        // 重新创建渐变效果
+        createProgressGradient(width.toFloat())
+        invalidate()
+    }
+    
+    /**
+     * 获取进度渐变起始颜色
+     */
+    fun getProgressStartColor(): Int = progressStartColor
+    
+    /**
+     * 获取进度渐变结束颜色  
+     */
+    fun getProgressEndColor(): Int = progressEndColor
+    
+    /**
+     * 判断是否为渐变模式
+     */
+    fun isGradientMode(): Boolean = useGradientMode
     
     /**
      * 设置进度条背景颜色
