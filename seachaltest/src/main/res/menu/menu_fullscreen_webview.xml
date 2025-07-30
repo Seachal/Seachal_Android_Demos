@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <!-- 刷新 -->
+    <item
+        android:id="@+id/action_refresh"
+        android:title="刷新"
+        android:icon="@android:drawable/ic_menu_rotate"
+        app:showAsAction="ifRoom" />
+
+    <!-- 前进 -->
+    <item
+        android:id="@+id/action_forward"
+        android:title="前进"
+        android:icon="@android:drawable/ic_menu_send"
+        app:showAsAction="ifRoom" />
+
+    <!-- 返回首页 -->
+    <item
+        android:id="@+id/action_home"
+        android:title="首页"
+        android:icon="@android:drawable/ic_menu_myplaces"
+        app:showAsAction="never" />
+
+    <!-- 退出 -->
+    <item
+        android:id="@+id/action_exit"
+        android:title="退出全屏"
+        android:icon="@android:drawable/ic_menu_close_clear_cancel"
+        app:showAsAction="never" />
+
+</menu>

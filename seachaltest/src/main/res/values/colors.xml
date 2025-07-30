@@ -656,5 +656,19 @@
     <color name="seekbar_track_color">#E5E5E5</color>              <!-- SeekBar轨道颜色 -->
     <color name="progress_shadow_color">#33FF6B00</color>          <!-- 进度条阴影颜色 -->
 
+    <!-- WebView URL 输入界面颜色 -->
+    <color name="orange_main">#FF6B00</color>                      <!-- 主要橙色 -->
+    <color name="orange_600">#F57C00</color>                       <!-- Stack Overflow 橙色 -->
+    <color name="gray_50">#FAFAFA</color>                          <!-- 极浅灰色 -->
+    <color name="gray_100">#F5F5F5</color>                         <!-- 很浅灰色 -->
+    <color name="gray_200">#E5E5E5</color>                         <!-- 浅灰色 -->
+    <color name="gray_300">#D1D5DB</color>                         <!-- 中浅灰色 -->
+    <color name="gray_400">#9CA3AF</color>                         <!-- 中等灰色 -->
+    <color name="gray_500">#6B7280</color>                         <!-- 灰色 -->
+    <color name="gray_600">#4B5563</color>                         <!-- 深灰色 -->
+    <color name="gray_700">#374151</color>                         <!-- 更深灰色 -->
+    <color name="gray_800">#1F2937</color>                         <!-- GitHub 深色 -->
+    <color name="blue_500">#3B82F6</color>                         <!-- 百度蓝色 -->
+    <color name="red_500">#EF4444</color>                          <!-- Google 红色 -->
 
 </resources>

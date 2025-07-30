@@ -62,7 +62,7 @@ class OrangeProgressBar @JvmOverloads constructor(
     
     // 渐变着色器
     private var progressGradient: LinearGradient? = null
-    private var thumbGradient: RadialGradient? = null
+    private var thumbGradient: LinearGradient? = null  // 改为线性渐变
     
     init {
         // 读取自定义属性
@@ -168,25 +168,27 @@ class OrangeProgressBar @JvmOverloads constructor(
     }
     
     /**
-     * 创建指示器渐变效果
+     * 创建指示器渐变效果（线性渐变：从左到右）
      * 支持两种模式：
      * 1. 渐变模式：使用 thumbStartColor 和 thumbEndColor
      * 2. 单色模式：基于 thumbColor 自动生成渐变
      */
     private fun createThumbGradient(centerX: Float, centerY: Float) {
-        if (thumbSize > 0) {
+        val thumbRadius = thumbSize / 2
+        if (thumbRadius > 0) {
             if (useThumbGradientMode) {
-                // 渐变模式：使用设计师提供的精确颜色
-                thumbGradient = RadialGradient(
-                    centerX, centerY, thumbSize / 2,
+                // 渐变模式：使用设计师提供的精确颜色，从左到右线性渐变
+                // 渐变范围覆盖整个指示器宽度
+                thumbGradient = LinearGradient(
+                    centerX - thumbRadius, centerY, centerX + thumbRadius, centerY,
                     intArrayOf(thumbStartColor, thumbEndColor),
                     null,
                     Shader.TileMode.CLAMP
                 )
             } else {
-                // 单色模式：基于 thumbColor 自动生成渐变
-                thumbGradient = RadialGradient(
-                    centerX, centerY, thumbSize / 2,
+                // 单色模式：基于 thumbColor 自动生成渐变（实际上是纯色）
+                thumbGradient = LinearGradient(
+                    centerX - thumbRadius, centerY, centerX + thumbRadius, centerY,
                     intArrayOf(thumbColor, thumbColor), // 两个相同的颜色
                     null,
                     Shader.TileMode.CLAMP

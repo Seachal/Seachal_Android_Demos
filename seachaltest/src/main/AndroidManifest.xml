@@ -380,6 +380,25 @@
             android:exported="false"
             android:label="应用安装检查验证" />
             
+        <!-- 输入链接全屏浏览示例 -->
+        <activity 
+            android:name=".webview.UrlInputActivity"
+            android:exported="false"
+            android:label="输入网址" />
+            
+        <activity 
+            android:name=".webview.FullScreenWebViewActivity"
+            android:exported="false"
+            android:label="全屏浏览器"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:theme="@style/Theme.AppCompat.NoActionBar" />
+            
+        <activity 
+            android:name=".webview.StandardWebViewActivity"
+            android:exported="false"
+            android:label="标准浏览器"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+            
         <!-- CheckBox 和 RadioButton 示例 -->
         <activity 
             android:name=".checkbox_radiobutton.CheckBoxRadioButtonActivity"

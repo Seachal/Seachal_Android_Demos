@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    
+    <!-- 按下时的背景 -->
+    <item android:state_pressed="true">
+        <shape android:shape="oval">
+            <solid android:color="@color/gray_300" />
+        </shape>
+    </item>
+    
+    <!-- 禁用时的背景 -->
+    <item android:state_enabled="false">
+        <shape android:shape="oval">
+            <solid android:color="@color/gray_100" />
+        </shape>
+    </item>
+    
+    <!-- 普通状态的背景 -->
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="@color/gray_200" />
+        </shape>
+    </item>
+    
+</selector>

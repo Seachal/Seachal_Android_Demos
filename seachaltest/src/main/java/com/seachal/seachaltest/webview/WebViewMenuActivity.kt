@@ -143,6 +143,20 @@ class WebViewMenuActivity : AppCompatActivity() {
                 "演示通过 JavaScript 接口检查设备上应用的安装状态",
                 AppInstallCheckActivity::class.java
             ))
+            
+            // 输入链接全屏浏览示例
+            add(StartActivityBean(
+                "输入链接全屏浏览",
+                "在第一个界面输入网址，第二个界面全屏显示网页内容",
+                UrlInputActivity::class.java
+            ))
+            
+            // 输入链接标准浏览示例
+            add(StartActivityBean(
+                "输入链接标准浏览",
+                "保留状态栏和导航栏的标准网页浏览体验",
+                StandardWebViewActivity::class.java
+            ))
         }
     }
     

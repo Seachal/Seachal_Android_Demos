@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <!-- 分享 -->
+    <item
+        android:id="@+id/action_share"
+        android:title="分享"
+        android:icon="@android:drawable/ic_menu_share"
+        app:showAsAction="ifRoom" />
+
+    <!-- 复制链接 -->
+    <item
+        android:id="@+id/action_copy_url"
+        android:title="复制链接"
+        android:icon="@android:drawable/ic_menu_edit"
+        app:showAsAction="never" />
+
+    <!-- 在外部浏览器打开 -->
+    <item
+        android:id="@+id/action_open_in_browser"
+        android:title="在浏览器中打开"
+        android:icon="@android:drawable/ic_menu_view"
+        app:showAsAction="never" />
+
+    <!-- 设置 -->
+    <item
+        android:id="@+id/action_settings"
+        android:title="WebView 设置"
+        android:icon="@android:drawable/ic_menu_preferences"
+        app:showAsAction="never" />
+
+</menu>

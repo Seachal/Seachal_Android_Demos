@@ -24,3 +24,6 @@
 /.idea/sonarlint/issuestore/index.pb
 /.idea/sonarlint/securityhotspotstore/index.pb
 /.idea/kotlinc.xml
+
+# YoYo AI version control directory
+.yoyo/
