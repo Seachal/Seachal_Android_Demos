@@ -399,6 +399,13 @@
             android:label="标准浏览器"
             android:configChanges="orientation|screenSize|keyboardHidden" />
             
+        <activity 
+            android:name=".webview.MinimalWebViewActivity"
+            android:exported="false"
+            android:label="极简浏览器"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:theme="@style/Theme.AppCompat.NoActionBar" />
+            
         <!-- CheckBox 和 RadioButton 示例 -->
         <activity 
             android:name=".checkbox_radiobutton.CheckBoxRadioButtonActivity"

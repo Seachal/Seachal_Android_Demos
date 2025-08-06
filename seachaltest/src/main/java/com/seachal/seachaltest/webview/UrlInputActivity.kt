@@ -39,6 +39,7 @@ class UrlInputActivity : AppCompatActivity() {
     private lateinit var btnStackOverflow: Button
     private lateinit var radioFullScreen: RadioButton
     private lateinit var radioStandard: RadioButton
+    private lateinit var radioMinimal: RadioButton
     
     companion object {
         const val EXTRA_URL = "extra_url"
@@ -95,12 +96,13 @@ class UrlInputActivity : AppCompatActivity() {
         btnStackOverflow = findViewById(R.id.btn_stackoverflow)
         radioFullScreen = findViewById(R.id.radio_fullscreen)
         radioStandard = findViewById(R.id.radio_standard)
+        radioMinimal = findViewById(R.id.radio_minimal)
         
         // 设置默认的提示文本
         etUrl.hint = "请输入网址，如: www.example.com"
         
-        // 设置默认选择标准模式
-        radioStandard.isChecked = true
+        // 设置默认选择极简模式
+        radioMinimal.isChecked = true
     }
     
     /**
@@ -184,10 +186,11 @@ class UrlInputActivity : AppCompatActivity() {
      * 根据选择的模式打开 WebView
      */
     private fun openWebView(url: String) {
-        if (radioFullScreen.isChecked) {
-            openFullScreenWebView(url)
-        } else {
-            openStandardWebView(url)
+        when {
+            radioFullScreen.isChecked -> openFullScreenWebView(url)
+            radioStandard.isChecked -> openStandardWebView(url)
+            radioMinimal.isChecked -> openMinimalWebView(url)
+            else -> openMinimalWebView(url) // 默认使用极简模式
         }
     }
     
@@ -206,6 +209,16 @@ class UrlInputActivity : AppCompatActivity() {
      */
     private fun openStandardWebView(url: String) {
         val intent = Intent(this, StandardWebViewActivity::class.java).apply {
+            putExtra(EXTRA_URL, url)
+        }
+        startActivity(intent)
+    }
+    
+    /**
+     * 打开极简 WebView
+     */
+    private fun openMinimalWebView(url: String) {
+        val intent = Intent(this, MinimalWebViewActivity::class.java).apply {
             putExtra(EXTRA_URL, url)
         }
         startActivity(intent)

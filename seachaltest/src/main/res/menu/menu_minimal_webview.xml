@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <!-- 核心导航功能 -->
+    <item
+        android:id="@+id/action_refresh"
+        android:title="刷新"
+        android:icon="@android:drawable/ic_menu_rotate"
+        app:showAsAction="ifRoom" />
+
+    <item
+        android:id="@+id/action_home"
+        android:title="首页"
+        android:icon="@android:drawable/ic_menu_myplaces"
+        app:showAsAction="ifRoom" />
+
+    <item
+        android:id="@+id/action_forward"
+        android:title="前进"
+        android:icon="@android:drawable/ic_menu_send"
+        app:showAsAction="never" />
+
+    <!-- 分享和复制 -->
+    <item
+        android:id="@+id/action_share"
+        android:title="分享网页"
+        android:icon="@android:drawable/ic_menu_share"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_copy_url"
+        android:title="复制链接"
+        android:icon="@android:drawable/ic_menu_edit"
+        app:showAsAction="never" />
+
+    <!-- 外部操作 -->
+    <item
+        android:id="@+id/action_open_in_browser"
+        android:title="在浏览器中打开"
+        android:icon="@android:drawable/ic_menu_view"
+        app:showAsAction="never" />
+
+    <!-- 缩放控制 -->
+    <item
+        android:id="@+id/action_zoom_in"
+        android:title="放大"
+        android:icon="@android:drawable/ic_menu_add"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_zoom_out"
+        android:title="缩小"
+        android:icon="@android:drawable/ic_menu_close_clear_cancel"
+        app:showAsAction="never" />
+
+    <!-- 高级功能 -->
+    <item
+        android:id="@+id/action_view_source"
+        android:title="查看源码"
+        android:icon="@android:drawable/ic_menu_info_details"
+        app:showAsAction="never" />
+
+</menu>

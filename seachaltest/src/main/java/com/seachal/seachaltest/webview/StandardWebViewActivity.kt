@@ -467,7 +467,7 @@ class StandardWebViewActivity : AppCompatActivity() {
             JavaScript: ${if (settings.javaScriptEnabled) "启用" else "禁用"}
             缩放支持: ${if (settings.supportZoom()) "启用" else "禁用"}
             本地存储: ${if (settings.domStorageEnabled) "启用" else "禁用"}
-            地理位置: ${if (settings.geolocationEnabled) "启用" else "禁用"}
+         
             字体缩放: ${settings.textZoom}%
             User Agent: ${settings.userAgentString}
         """.trimIndent()

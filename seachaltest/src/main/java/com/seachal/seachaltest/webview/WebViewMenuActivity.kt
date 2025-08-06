@@ -157,6 +157,13 @@ class WebViewMenuActivity : AppCompatActivity() {
                 "保留状态栏和导航栏的标准网页浏览体验",
                 StandardWebViewActivity::class.java
             ))
+            
+            // 输入链接极简浏览示例
+            add(StartActivityBean(
+                "输入链接极简浏览",
+                "只保留状态栏和导航栏，其他全部为网页内容区域",
+                MinimalWebViewActivity::class.java
+            ))
         }
     }
     
