@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@android:color/background_light"
+    tools:context=".tablet.TabletAdaptationTestActivity">
+
+    <!-- 顶部工具栏 -->
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/tablet_toolbar_height"
+        android:background="@color/colorPrimary"
+        android:title="平板横屏适配测试"
+        android:titleTextColor="@android:color/white"
+        app:navigationIcon="?attr/homeAsUpIndicator" />
+
+    <!-- 主内容区域 -->
+    <ScrollView
+        android:id="@+id/scroll_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:padding="@dimen/tablet_margin_horizontal">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- 设备信息卡片 -->
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/dp_px_16"
+                app:cardCornerRadius="@dimen/tablet_card_corner_radius"
+                app:cardElevation="@dimen/dp_px_4">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/tablet_content_padding">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="设备与适配信息"
+                        android:textSize="@dimen/sp_px_36"
+                        android:textStyle="bold"
+                        android:textColor="@color/colorPrimary"
+                        android:layout_marginBottom="@dimen/dp_px_12" />
+
+                    <TextView
+                        android:id="@+id/tv_device_info"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textSize="@dimen/sp_px_28"
+                        android:textColor="@android:color/black"
+                        android:fontFamily="monospace"
+                        android:layout_marginBottom="@dimen/dp_px_16"
+                        tools:text="设备信息显示区域" />
+
+                    <TextView
+                        android:id="@+id/tv_adaptation_info"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textSize="@dimen/sp_px_32"
+                        android:textStyle="bold"
+                        android:gravity="center"
+                        android:padding="@dimen/dp_px_12"
+                        android:background="@drawable/tips_background"
+                        tools:text="适配状态信息" />
+
+                </LinearLayout>
+
+            </androidx.cardview.widget.CardView>
+
+            <!-- 功能测试按钮 -->
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/dp_px_16"
+                app:cardCornerRadius="@dimen/tablet_card_corner_radius"
+                app:cardElevation="@dimen/dp_px_4">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/tablet_content_padding">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="功能测试"
+                        android:textSize="@dimen/sp_px_36"
+                        android:textStyle="bold"
+                        android:textColor="@color/colorPrimary"
+                        android:layout_marginBottom="@dimen/dp_px_12" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_horizontal">
+
+                        <Button
+                            android:id="@+id/btn_test_dialog"
+                            android:layout_width="0dp"
+                            android:layout_height="@dimen/tablet_button_height"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="@dimen/dp_px_8"
+                            android:text="测试对话框"
+                            android:textSize="@dimen/sp_px_32"
+                            android:background="@color/colorPrimary"
+                            android:textColor="@android:color/white" />
+
+                        <Button
+                            android:id="@+id/btn_test_toast"
+                            android:layout_width="0dp"
+                            android:layout_height="@dimen/tablet_button_height"
+                            android:layout_weight="1"
+                            android:layout_marginStart="@dimen/dp_px_8"
+                            android:text="测试Toast"
+                            android:textSize="@dimen/sp_px_32"
+                            android:background="@color/colorAccent"
+                            android:textColor="@android:color/white" />
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+            </androidx.cardview.widget.CardView>
+
+            <!-- 适配效果展示 -->
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardCornerRadius="@dimen/tablet_card_corner_radius"
+                app:cardElevation="@dimen/dp_px_4">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/tablet_content_padding">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="适配效果展示"
+                        android:textSize="@dimen/sp_px_36"
+                        android:textStyle="bold"
+                        android:textColor="@color/colorPrimary"
+                        android:layout_marginBottom="@dimen/dp_px_16" />
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/rv_test_items"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:nestedScrollingEnabled="false"
+                        tools:listitem="@layout/item_tablet_test"
+                        tools:itemCount="6" />
+
+                </LinearLayout>
+
+            </androidx.cardview.widget.CardView>
+
+        </LinearLayout>
+
+    </ScrollView>
+
+</LinearLayout>

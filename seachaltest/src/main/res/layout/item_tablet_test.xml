@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="@dimen/dp_px_8"
+    app:cardCornerRadius="@dimen/dp_px_8"
+    app:cardElevation="@dimen/dp_px_2">
+
+    <LinearLayout
+        android:id="@+id/container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/dp_px_16"
+        android:gravity="center">
+
+        <!-- 标题 -->
+        <TextView
+            android:id="@+id/tv_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="@dimen/sp_px_32"
+            android:textStyle="bold"
+            android:textColor="@color/colorPrimary"
+            android:layout_marginBottom="@dimen/dp_px_8"
+            tools:text="测试标题" />
+
+        <!-- 描述 -->
+        <TextView
+            android:id="@+id/tv_description"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="@dimen/sp_px_24"
+            android:textColor="@android:color/darker_gray"
+            android:layout_marginBottom="@dimen/dp_px_12"
+            android:gravity="center"
+            tools:text="16px → 8dp" />
+
+        <!-- 示例视图 -->
+        <View
+            android:id="@+id/view_sample"
+            android:layout_width="@dimen/dp_px_32"
+            android:layout_height="@dimen/dp_px_32"
+            android:background="@color/colorAccent" />
+
+    </LinearLayout>
+
+</androidx.cardview.widget.CardView>
