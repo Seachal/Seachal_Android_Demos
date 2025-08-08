@@ -91,6 +91,8 @@ import com.seachal.seachaltest.startmultiActivity.StartMultiActivity;
 import com.seachal.seachaltest.touchevent.DragThreeViewActivity;
 import com.seachal.seachaltest.touchevent.DragTwoViewActivity;
 import com.seachal.seachaltest.touchevent.DragViewActivity;
+import com.seachal.seachaltest.tablet.TabletAdaptationTestActivity;
+import com.seachal.seachaltest.tablet.SimpleTabletTestActivity;
 import com.seachal.seachaltest.viewpager2.Viewpager2Activity;
 
 import java.util.ArrayList;
@@ -411,6 +413,12 @@ public class CategorizedMainMenuActivity extends AppCompatActivity {
         webViewCategory.addActivity(new StartActivityBean("文件操作", "WebView 文件上传下载功能", com.seachal.seachaltest.webview.FileOperationActivity.class));
         webViewCategory.addActivity(new StartActivityBean("缓存管理", "WebView 缓存策略和离线访问", com.seachal.seachaltest.webview.CacheWebViewActivity.class));
         categories.add(webViewCategory);
+
+        // 平板适配测试
+        Category tabletCategory = new Category("平板适配测试");
+        tabletCategory.addActivity(new StartActivityBean("简化平板适配测试", "快速验证平板横屏适配是否生效，显示设备信息和适配状态", SimpleTabletTestActivity.class));
+        tabletCategory.addActivity(new StartActivityBean("完整平板适配测试", "详细的适配效果展示，多种组件尺寸对比，平板专用双栏布局验证", TabletAdaptationTestActivity.class));
+        categories.add(tabletCategory);
 
         return categories;
     }

@@ -399,11 +399,11 @@
             android:label="标准浏览器"
             android:configChanges="orientation|screenSize|keyboardHidden" />
             
-        <activity 
+        <activity
             android:name=".webview.MinimalWebViewActivity"
             android:exported="false"
             android:label="极简浏览器"
-            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:configChanges="orientation|screenSize|keyboard|keyboardHidden|navigation|screenLayout|smallestScreenSize|uiMode"
             android:theme="@style/Theme.AppCompat.NoActionBar" />
             
         <!-- CheckBox 和 RadioButton 示例 -->
@@ -423,6 +423,21 @@
             android:name=".progressbar.ProgressBarDemoActivity"
             android:exported="false"
             android:label="🎯 进度条演示案例" />
+            
+        <!-- 平板适配测试相关Activity -->
+        <activity
+            android:name=".tablet.TabletAdaptationTestActivity"
+            android:exported="false"
+            android:label="📱 平板横屏适配测试"
+            android:screenOrientation="unspecified"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+            
+        <activity
+            android:name=".tablet.SimpleTabletTestActivity"
+            android:exported="false"
+            android:label="📱 简化平板适配测试"
+            android:screenOrientation="unspecified"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
             
     </application>
 

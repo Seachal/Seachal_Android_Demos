@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="@dimen/dp_px_32"
+    android:background="@android:color/background_light"
+    tools:context=".tablet.SimpleTabletTestActivity">
+
+    <!-- 标题 -->
+    <TextView
+        android:id="@+id/tv_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="平板适配测试"
+        android:textSize="@dimen/sp_px_60"
+        android:textStyle="bold"
+        android:textColor="@color/colorPrimary"
+        android:gravity="center"
+        android:layout_marginBottom="@dimen/dp_px_40"
+        android:padding="@dimen/dp_px_20" />
+
+    <!-- 设备信息卡片 -->
+    <androidx.cardview.widget.CardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/dp_px_24"
+        app:cardCornerRadius="@dimen/dp_px_12"
+        app:cardElevation="@dimen/dp_px_8"
+        xmlns:app="http://schemas.android.com/apk/res-auto">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/dp_px_24">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="设备信息"
+                android:textSize="@dimen/sp_px_36"
+                android:textStyle="bold"
+                android:textColor="@color/colorPrimary"
+                android:layout_marginBottom="@dimen/dp_px_16" />
+
+            <TextView
+                android:id="@+id/tv_device_info"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="@dimen/sp_px_28"
+                android:textColor="@android:color/black"
+                android:fontFamily="monospace"
+                android:lineSpacingExtra="@dimen/dp_px_4"
+                tools:text="设备信息显示" />
+
+        </LinearLayout>
+
+    </androidx.cardview.widget.CardView>
+
+    <!-- 适配状态卡片 -->
+    <androidx.cardview.widget.CardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/dp_px_32"
+        app:cardCornerRadius="@dimen/dp_px_12"
+        app:cardElevation="@dimen/dp_px_8">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/dp_px_24">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="适配状态"
+                android:textSize="@dimen/sp_px_36"
+                android:textStyle="bold"
+                android:textColor="@color/colorPrimary"
+                android:layout_marginBottom="@dimen/dp_px_16" />
+
+            <TextView
+                android:id="@+id/tv_adaptation_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="@dimen/sp_px_32"
+                android:textStyle="bold"
+                android:gravity="center"
+                android:padding="@dimen/dp_px_16"
+                android:background="@drawable/tips_background"
+                tools:text="适配状态信息" />
+
+        </LinearLayout>
+
+    </androidx.cardview.widget.CardView>
+
+    <!-- 尺寸对比展示 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginBottom="@dimen/dp_px_32"
+        android:gravity="center">
+
+        <!-- 小方块 -->
+        <View
+            android:layout_width="@dimen/dp_px_32"
+            android:layout_height="@dimen/dp_px_32"
+            android:background="@color/colorAccent"
+            android:layout_marginEnd="@dimen/dp_px_16" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="64px→32dp"
+            android:textSize="@dimen/sp_px_24"
+            android:layout_marginEnd="@dimen/dp_px_32" />
+
+        <!-- 中方块 -->
+        <View
+            android:layout_width="@dimen/dp_px_64"
+            android:layout_height="@dimen/dp_px_64"
+            android:background="@color/colorPrimary"
+            android:layout_marginEnd="@dimen/dp_px_16" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="128px→64dp"
+            android:textSize="@dimen/sp_px_24" />
+
+    </LinearLayout>
+
+    <!-- 测试按钮 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginBottom="@dimen/dp_px_24">
+
+        <Button
+            android:id="@+id/btn_test_1"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/dp_px_88"
+            android:layout_weight="1"
+            android:layout_marginEnd="@dimen/dp_px_8"
+            android:text="测试按钮1"
+            android:textSize="@dimen/sp_px_32"
+            android:background="@color/colorPrimary"
+            android:textColor="@android:color/white" />
+
+        <Button
+            android:id="@+id/btn_test_2"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/dp_px_88"
+            android:layout_weight="1"
+            android:layout_marginStart="@dimen/dp_px_8"
+            android:text="测试按钮2"
+            android:textSize="@dimen/sp_px_32"
+            android:background="@color/colorAccent"
+            android:textColor="@android:color/white" />
+
+    </LinearLayout>
+
+    <!-- 返回按钮 -->
+    <Button
+        android:id="@+id/btn_back"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/dp_px_88"
+        android:text="返回"
+        android:textSize="@dimen/sp_px_36"
+        android:background="@android:color/darker_gray"
+        android:textColor="@android:color/white" />
+
+</LinearLayout>

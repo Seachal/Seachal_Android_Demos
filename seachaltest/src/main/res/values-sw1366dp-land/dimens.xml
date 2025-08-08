@@ -238,9 +238,31 @@
     <dimen name="dp_px_600">300.00dp</dimen>
     <dimen name="dp_px_750">375.00dp</dimen>
     <dimen name="dp_px_800">400.00dp</dimen>
+    <dimen name="dp_px_900">450.00dp</dimen>
+    <dimen name="dp_px_928">464.00dp</dimen>
     <dimen name="dp_px_1000">500.00dp</dimen>
+    <dimen name="dp_px_1100">550.00dp</dimen>
     <dimen name="dp_px_1200">600.00dp</dimen>
+    <dimen name="dp_px_1300">650.00dp</dimen>
+    <dimen name="dp_px_1400">700.00dp</dimen>
     <dimen name="dp_px_1500">750.00dp</dimen>
+    <dimen name="dp_px_1600">800.00dp</dimen>
+    <dimen name="dp_px_1700">850.00dp</dimen>
+    <dimen name="dp_px_1800">900.00dp</dimen>
+    <dimen name="dp_px_1900">950.00dp</dimen>
+    <dimen name="dp_px_2000">1000.00dp</dimen>
+    <dimen name="dp_px_2048">1024.00dp</dimen>
+    <dimen name="dp_px_2100">1050.00dp</dimen>
+    <dimen name="dp_px_2200">1100.00dp</dimen>
+    <dimen name="dp_px_2300">1150.00dp</dimen>
+    <dimen name="dp_px_2400">1200.00dp</dimen>
+    <dimen name="dp_px_2500">1250.00dp</dimen>
+    <dimen name="dp_px_2600">1300.00dp</dimen>
+    <dimen name="dp_px_2700">1350.00dp</dimen>
+    <dimen name="dp_px_2732">1366.00dp</dimen>
+    <dimen name="dp_px_2800">1400.00dp</dimen>
+    <dimen name="dp_px_2900">1450.00dp</dimen>
+    <dimen name="dp_px_3000">1500.00dp</dimen>
     
     <!-- 文字大小适配 -->
     <dimen name="sp_px_12">6.00sp</dimen>
