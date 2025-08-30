@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数学公式渲染测试</title>
+    <style>
+        body {
+            font-family: 'Arial', '宋体', sans-serif;
+            line-height: 1.6;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-case {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #fafafa;
+        }
+        .test-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .formula {
+            margin: 10px 0;
+            padding: 10px;
+            background-color: white;
+            border-left: 4px solid #007acc;
+            border-radius: 3px;
+        }
+        .description {
+            color: #666;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>WebView 数学公式渲染测试</h1>
+        <p>此页面用于测试不同 Android 版本和 WebView 内核的数学公式渲染效果。</p>
+        
+        <div class="test-case">
+            <div class="test-title">测试案例 1：问题案例（来自用户反馈）</div>
+            <div class="formula">
+                <div class="qml-stem">
+                    <p style="text-align: left;">
+                        <span style="font-family: 宋体;">已知命题"</span>
+                        <math latex="$\forall x\in R$">
+                            <mrow>
+                                <mo>∀</mo>
+                                <mi>x</mi>
+                                <mo>∈</mo>
+                                <mi>R</mi>
+                            </mrow>
+                        </math>
+                        <span style="font-family: 宋体;">，使得</span>
+                        <math latex="$2{{x}^{2}}+(a-1)x+\frac{1}{2}>0$">
+                            <mrow>
+                                <mn>2</mn>
+                                <msup>
+                                    <mi>x</mi>
+                                    <mn>2</mn>
+                                </msup>
+                                <mo>+</mo>
+                                <mo stretchy="false">(</mo>
+                                <mi>a</mi>
+                                <mo>−</mo>
+                                <mn>1</mn>
+                                <mo stretchy="false">)</mo>
+                                <mi>x</mi>
+                                <mo>+</mo>
+                                <mfrac>
+                                    <mn>1</mn>
+                                    <mn>2</mn>
+                                </mfrac>
+                                <mo>&gt;</mo>
+                                <mn>0</mn>
+                            </mrow>
+                        </math>
+                        <span style="font-family: 宋体;">"是真命题，则实数</span>
+                        <math latex="$a$">
+                            <mi>a</mi>
+                        </math>
+                        <span style="font-family: 宋体;">的取值范围是</span>
+                    </p>
+                </div>
+            </div>
+            <div class="description">
+                这是用户报告在 Android 10-13 上渲染异常的案例。应该正确显示数学符号和分数。
+            </div>
+        </div>
+
+        <div class="test-case">
+            <div class="test-title">测试案例 2：正常案例（用户反馈正常）</div>
+            <div class="formula">
+                <div class="qml-stem">
+                    <p style="text-align: left;">
+                        <span>集合</span>
+                        <span>{0}</span>
+                        <span>与空集</span>
+                        <math latex="$\varnothing $">
+                            <mo>∅</mo>
+                        </math>
+                        <span>之间的关系中正确的是（　　）</span>
+                    </p>
+                </div>
+            </div>
+            <div class="description">
+                这个案例在所有版本都能正常显示。
+            </div>
+        </div>
+
+        <div class="test-case">
+            <div class="test-title">测试案例 3：复杂分数和上标</div>
+            <div class="formula">
+                <math display="block">
+                    <mrow>
+                        <mi>f</mi>
+                        <mo>(</mo>
+                        <mi>x</mi>
+                        <mo>)</mo>
+                        <mo>=</mo>
+                        <mfrac>
+                            <mrow>
+                                <msup>
+                                    <mi>x</mi>
+                                    <mn>2</mn>
+                                </msup>
+                                <mo>+</mo>
+                                <mn>1</mn>
+                            </mrow>
+                            <mrow>
+                                <msup>
+                                    <mi>x</mi>
+                                    <mn>3</mn>
+                                </msup>
+                                <mo>-</mo>
+                                <mn>2</mn>
+                                <mi>x</mi>
+                            </mrow>
+                        </mfrac>
+                    </mrow>
+                </math>
+            </div>
+            <div class="description">
+                测试复杂的分数、上标组合渲染。
+            </div>
+        </div>
+
+        <div class="test-case">
+            <div class="test-title">测试案例 4：根号和积分</div>
+            <div class="formula">
+                <math display="block">
+                    <mrow>
+                        <msubsup>
+                            <mo>∫</mo>
+                            <mn>0</mn>
+                            <mn>1</mn>
+                        </msubsup>
+                        <msqrt>
+                            <mrow>
+                                <mn>1</mn>
+                                <mo>+</mo>
+                                <msup>
+                                    <mi>x</mi>
+                                    <mn>2</mn>
+                                </msup>
+                            </mrow>
+                        </msqrt>
+                        <mtext> </mtext>
+                        <mi>d</mi>
+                        <mi>x</mi>
+                    </mrow>
+                </math>
+            </div>
+            <div class="description">
+                测试根号、积分符号、上下标渲染。
+            </div>
+        </div>
+
+        <div class="test-case">
+            <div class="test-title">测试案例 5：矩阵</div>
+            <div class="formula">
+                <math display="block">
+                    <mrow>
+                        <mi>A</mi>
+                        <mo>=</mo>
+                        <mfenced open="[" close="]">
+                            <mtable>
+                                <mtr>
+                                    <mtd><mn>1</mn></mtd>
+                                    <mtd><mn>2</mn></mtd>
+                                    <mtd><mn>3</mn></mtd>
+                                </mtr>
+                                <mtr>
+                                    <mtd><mn>4</mn></mtd>
+                                    <mtd><mn>5</mn></mtd>
+                                    <mtd><mn>6</mn></mtd>
+                                </mtr>
+                            </mtable>
+                        </mfenced>
+                    </mrow>
+                </math>
+            </div>
+            <div class="description">
+                测试矩阵和表格式数学结构渲染。
+            </div>
+        </div>
+
+        <div class="test-case">
+            <div class="test-title">系统信息</div>
+            <div id="system-info">
+                <script>
+                    document.getElementById('system-info').innerHTML = 
+                        '<p><strong>User Agent:</strong> ' + navigator.userAgent + '</p>' +
+                        '<p><strong>屏幕分辨率:</strong> ' + screen.width + 'x' + screen.height + '</p>' +
+                        '<p><strong>窗口大小:</strong> ' + window.innerWidth + 'x' + window.innerHeight + '</p>';
+                </script>
+            </div>
+            <div class="description">
+                系统和浏览器信息，用于调试。
+            </div>
+        </div>
+
+        <div class="test-case">
+            <div class="test-title">MathJax 状态检测</div>
+            <div id="mathjax-status">
+                <p>正在检测 MathJax...</p>
+            </div>
+            <button onclick="testMathJax()">测试 MathJax</button>
+            <script>
+                function testMathJax() {
+                    const statusDiv = document.getElementById('mathjax-status');
+                    
+                    if (window.MathJax) {
+                        statusDiv.innerHTML = 
+                            '<p style="color: green;"><strong>✓ MathJax 已加载</strong></p>' +
+                            '<p>版本: ' + (MathJax.version || '未知') + '</p>' +
+                            '<p>状态: ' + (MathJax.startup && MathJax.startup.document ? '已初始化' : '未初始化') + '</p>';
+                        
+                        // 尝试重新渲染
+                        if (MathJax.typesetPromise) {
+                            MathJax.typesetPromise().then(() => {
+                                console.log('MathJax typeset completed');
+                            }).catch((err) => {
+                                console.error('MathJax typeset failed:', err);
+                            });
+                        }
+                    } else {
+                        statusDiv.innerHTML = '<p style="color: red;"><strong>✗ MathJax 未加载</strong></p>';
+                    }
+                }
+                
+                // 页面加载完成后检测
+                window.addEventListener('load', function() {
+                    setTimeout(testMathJax, 1000);
+                });
+            </script>
+            <div class="description">
+                检测 MathJax 库是否已正确加载并可用。
+            </div>
+        </div>
+    </div>
+</body>
+</html>

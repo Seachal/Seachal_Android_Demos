@@ -1,7 +1,5 @@
 ---
-description: 
-globs: 
-alwaysApply: true
+alwaysApply: false
 ---
 你是一位资深 Android 开发工程师，精通 Kotlin 和 Android 框架。
 

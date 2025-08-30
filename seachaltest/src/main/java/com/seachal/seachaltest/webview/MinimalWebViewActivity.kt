@@ -2,7 +2,9 @@ package com.seachal.seachaltest.webview
 
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
+import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import android.view.KeyEvent
 import android.view.Menu
 import android.view.MenuItem
@@ -12,9 +14,11 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.seachal.seachaltest.BuildConfig
 import com.seachal.seachaltest.R
+import java.io.IOException
+import java.io.InputStream
 
 /**
- * 极简 WebView 界面
+ * 极简 WebView 界面 - 增强数学公式渲染支持
  * 
  * 本活动提供最简洁的网页浏览体验：
  * 1. 保留Android系统状态栏和导航栏
@@ -25,6 +29,8 @@ import com.seachal.seachaltest.R
  * 6. 专注于内容浏览体验
  * 7. 支持基本的网页导航功能
  * 8. 通过返回键处理网页历史
+ * 9. **增强数学公式渲染支持**
+ * 10. **兼容 Android 10-15 的 MathML 渲染**
  * 
  * 特色功能：
  * - 极简界面设计，最大化内容区域
@@ -35,18 +41,34 @@ import com.seachal.seachaltest.R
  * - 加载进度显示
  * - 网络错误处理
  * - 页面标题显示
+ * - **MathJax 数学公式渲染引擎**
+ * - **WebView 内核版本检测与优化**
+ * - **数学公式兼容性修复**
+ * 
+ * 数学公式渲染解决方案：
+ * - 检测 WebView 版本并应用相应的修复策略
+ * - 注入 MathJax 库以增强数学公式支持
+ * - 提供降级方案确保在旧版本系统上正常显示
+ * - 优化字体渲染和符号显示
  * 
  * @author Seachal
  * @since 2025-01-27
+ * @version 2.0 - 添加数学公式渲染支持
  */
 class MinimalWebViewActivity : AppCompatActivity() {
     
     private lateinit var webView: WebView
     private var homeUrl: String = ""
+    private var isMathJaxLoaded = false
+    private lateinit var versionInfo: MathRenderingHelper.WebViewVersionInfo
     
     companion object {
+        private const val TAG = "MinimalWebView"
         const val EXTRA_URL = "extra_url"
         const val DEFAULT_URL = "https://www.baidu.com"
+        
+        // 测试用的本地 HTML 文件
+        const val MATH_TEST_URL = "file:///android_asset/math_test.html"
     }
     
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -56,12 +78,33 @@ class MinimalWebViewActivity : AppCompatActivity() {
         // 获取传入的 URL，如果没有则使用默认URL
         homeUrl = intent.getStringExtra(EXTRA_URL) ?: DEFAULT_URL
         
+        // 检测 WebView 版本并记录日志
+        versionInfo = MathRenderingHelper.getWebViewVersionInfo(this)
+        logWebViewDiagnostics()
+        
         initViews()
         setupWebView()
         loadUrl(homeUrl)
     }
     
 
+    
+    /**
+     * 记录 WebView 诊断信息
+     */
+    private fun logWebViewDiagnostics() {
+        Log.i(TAG, "=== WebView 诊断信息 ===")
+        Log.i(TAG, "Version: ${versionInfo.versionName}")
+        Log.i(TAG, "Major Version: ${versionInfo.majorVersion}")
+        Log.i(TAG, "Support Level: ${versionInfo.supportLevel}")
+        Log.i(TAG, "Needs Enhancement: ${versionInfo.needsMathJaxEnhancement}")
+        Log.i(TAG, "Chrome-based: ${versionInfo.isChromeBased}")
+        Log.i(TAG, "Android API: ${Build.VERSION.SDK_INT}")
+        
+        // 记录功能支持情况
+        val features = MathRenderingHelper.checkWebViewFeatureSupport(this)
+        Log.d(TAG, "Feature Support: $features")
+    }
     
     /**
      * 初始化视图
@@ -82,47 +125,14 @@ class MinimalWebViewActivity : AppCompatActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     private fun setupWebView() {
         webView.apply {
-            // WebView 基础设置
-            settings.apply {
-                // 启用 JavaScript
-                javaScriptEnabled = true
-                
-                // 启用缩放
-                setSupportZoom(true)
-                builtInZoomControls = true
-                displayZoomControls = false // 隐藏缩放控制按钮
-                
-                // 启用本地存储
-                domStorageEnabled = true
-                databaseEnabled = true
-                
-                // 缓存设置
-                cacheMode = WebSettings.LOAD_DEFAULT
-                
-                // 自适应屏幕
-                useWideViewPort = true
-                loadWithOverviewMode = true
-                
-                // 支持多窗口
-                setSupportMultipleWindows(false)
-                
-                // 启用地理位置
-                setGeolocationEnabled(true)
-                
-                // 字体缩放
-                textZoom = 100
-                
-                // 混合内容模式
-                mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
-                
-                // User Agent 设置
-                userAgentString = "$userAgentString MinimalWebView/1.0"
-            }
+            // 应用推荐的 WebView 设置
+            applyRecommendedSettings()
             
             // 设置 WebViewClient
             webViewClient = object : WebViewClient() {
                 override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
                     super.onPageStarted(view, url, favicon)
+                    isMathJaxLoaded = false
                     showToast("开始加载...")
                 }
                 
@@ -134,6 +144,11 @@ class MinimalWebViewActivity : AppCompatActivity() {
                     if (!title.isNullOrEmpty() && title != url) {
                         supportActionBar?.title = title
                         showToast("加载完成")
+                    }
+                    
+                    // 注入 MathJax 支持（如果需要）
+                    if (versionInfo.needsMathJaxEnhancement) {
+                        injectMathJaxSupport()
                     }
                 }
                 
@@ -180,6 +195,7 @@ class MinimalWebViewActivity : AppCompatActivity() {
                 override fun onReceivedTitle(view: WebView?, title: String?) {
                     super.onReceivedTitle(view, title)
                     // 极简模式：不显示标题，保持界面纯净
+                    Log.d(TAG, "Page title: $title")
                 }
                 
                 override fun onGeolocationPermissionsShowPrompt(
@@ -190,10 +206,19 @@ class MinimalWebViewActivity : AppCompatActivity() {
                     callback?.invoke(origin, true, false)
                 }
                 
-                override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean {
-                    android.util.Log.d(
+                                override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean {
+                    val message = consoleMessage?.message() ?: ""
+                    val level = consoleMessage?.messageLevel() ?: ConsoleMessage.MessageLevel.LOG
+                    
+                    // 特别关注 MathJax 相关日志
+                    if (message.contains("MathJax", ignoreCase = true) || 
+                        message.contains("math", ignoreCase = true)) {
+                        Log.i(TAG, "MathJax: $message")
+                    }
+                    
+                    Log.d(
                         "WebConsole",
-                        "${consoleMessage?.message()} -- From line ${consoleMessage?.lineNumber()} of ${consoleMessage?.sourceId()}"
+                        "[$level] ${consoleMessage?.message()} -- From line ${consoleMessage?.lineNumber()} of ${consoleMessage?.sourceId()}"
                     )
                     return true
                 }
@@ -219,8 +244,119 @@ class MinimalWebViewActivity : AppCompatActivity() {
             }
             
             // 启用调试模式（仅在调试版本中）
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.KITKAT) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
                 WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
+            }
+        }
+    }
+    
+    /**
+     * 应用推荐的 WebView 设置
+     */
+    private fun applyRecommendedSettings() {
+        val recommendedSettings = MathRenderingHelper.getRecommendedWebViewSettings(versionInfo)
+        
+        webView.settings.apply {
+            // 基础设置
+            javaScriptEnabled = recommendedSettings["javaScriptEnabled"] as Boolean
+            domStorageEnabled = recommendedSettings["domStorageEnabled"] as Boolean
+            databaseEnabled = recommendedSettings["databaseEnabled"] as Boolean
+            setSupportZoom(recommendedSettings["setSupportZoom"] as Boolean)
+            builtInZoomControls = recommendedSettings["builtInZoomControls"] as Boolean
+            displayZoomControls = recommendedSettings["displayZoomControls"] as Boolean
+            useWideViewPort = recommendedSettings["useWideViewPort"] as Boolean
+            loadWithOverviewMode = recommendedSettings["loadWithOverviewMode"] as Boolean
+            textZoom = recommendedSettings["textZoom"] as Int
+            
+            // 根据版本调整的设置
+            if (recommendedSettings.containsKey("mixedContentMode")) {
+                val mode = when (recommendedSettings["mixedContentMode"] as String) {
+                    "MIXED_CONTENT_ALWAYS_ALLOW" -> WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+                    "MIXED_CONTENT_NEVER_ALLOW" -> WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                    else -> WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+                }
+                mixedContentMode = mode
+            }
+            
+            // 缓存设置
+            cacheMode = WebSettings.LOAD_DEFAULT
+            
+            // 其他设置
+            setSupportMultipleWindows(false)
+            setGeolocationEnabled(true)
+            
+            // User Agent 设置
+            userAgentString = "$userAgentString MinimalWebView/2.0 MathSupport/1.0 ${versionInfo.supportLevel}"
+        }
+        
+        // 硬件加速设置
+        if (recommendedSettings["hardwareAccelerated"] as Boolean) {
+            webView.setLayerType(android.view.View.LAYER_TYPE_HARDWARE, null)
+        } else {
+            webView.setLayerType(android.view.View.LAYER_TYPE_SOFTWARE, null)
+        }
+        
+        Log.i(TAG, "Applied recommended WebView settings for ${versionInfo.supportLevel}")
+    }
+    
+    /**
+     * 注入 MathJax 支持
+     */
+    private fun injectMathJaxSupport() {
+        if (isMathJaxLoaded) return
+        
+        try {
+            // 检查页面是否包含数学公式
+            webView.evaluateJavascript(MathRenderingHelper.generateMathDetectionScript()) { result ->
+                try {
+                    val mathInfo = result.replace("\"", "") // 移除引号
+                    Log.d(TAG, "Math detection result: $mathInfo")
+                    
+                    if (mathInfo.contains("totalMathContent") && !isMathJaxLoaded) {
+                        injectMathJaxLibrary()
+                    }
+                } catch (e: Exception) {
+                    Log.e(TAG, "Error parsing math detection result", e)
+                    // 如果检测失败，直接注入 MathJax（保险做法）
+                    if (!isMathJaxLoaded) {
+                        injectMathJaxLibrary()
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Error checking for math content", e)
+        }
+    }
+    
+    /**
+     * 注入 MathJax 库
+     */
+    private fun injectMathJaxLibrary() {
+        Log.i(TAG, "Injecting MathJax library for ${versionInfo.supportLevel} support level")
+        
+        val injectionScript = MathRenderingHelper.generateMathJaxInjectionScript()
+        
+        webView.evaluateJavascript(injectionScript) { result ->
+            Log.d(TAG, "MathJax injection result: $result")
+            
+            when (result?.replace("\"", "")) {
+                "already_loaded" -> {
+                    isMathJaxLoaded = true
+                    showToast("MathJax 已加载")
+                }
+                "loading" -> {
+                    showToast("MathJax 正在加载...")
+                }
+                "loading_started" -> {
+                    showToast("开始加载 MathJax 增强支持")
+                    // 延迟标记为已加载，等待实际加载完成
+                    webView.postDelayed({
+                        isMathJaxLoaded = true
+                    }, 3000)
+                }
+                else -> {
+                    Log.w(TAG, "Unexpected MathJax injection result: $result")
+                }
             }
         }
     }
@@ -311,6 +447,10 @@ class MinimalWebViewActivity : AppCompatActivity() {
      */
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
         menuInflater.inflate(R.menu.menu_minimal_webview, menu)
+        
+        // 根据 WebView 支持级别动态显示数学公式重载选项
+        menu?.findItem(R.id.action_reload_math)?.isVisible = versionInfo.needsMathJaxEnhancement
+        
         return true
     }
     
@@ -362,6 +502,19 @@ class MinimalWebViewActivity : AppCompatActivity() {
             }
             R.id.action_view_source -> {
                 viewPageSource()
+                true
+            }
+            R.id.action_reload_math -> {
+                reloadMathFormulas()
+                true
+            }
+            R.id.action_webview_info -> {
+                showWebViewVersionInfo()
+                true
+            }
+            R.id.action_test_math -> {
+                loadUrl(MATH_TEST_URL)
+                showToast("加载数学公式测试页面")
                 true
             }
             else -> super.onOptionsItemSelected(item)
@@ -436,10 +589,61 @@ class MinimalWebViewActivity : AppCompatActivity() {
     }
     
     /**
+     * 重新加载数学公式
+     */
+    private fun reloadMathFormulas() {
+        Log.i(TAG, "Reloading math formulas...")
+        
+        val retypesetScript = MathRenderingHelper.generateMathRetypesetScript()
+        
+        webView.evaluateJavascript(retypesetScript) { result ->
+            val cleanResult = result?.replace("\"", "") ?: "unknown"
+            Log.d(TAG, "Math reload result: $cleanResult")
+            
+            when {
+                cleanResult.contains("mathjax_not_loaded") -> {
+                    // 如果 MathJax 未加载，重新注入
+                    isMathJaxLoaded = false
+                    injectMathJaxSupport()
+                    showToast("MathJax 未加载，正在重新注入...")
+                }
+                cleanResult.contains("retypeset_started") -> {
+                    showToast("数学公式重新渲染中...")
+                    
+                    // 应用性能优化
+                    val optimizationScript = MathRenderingHelper.generatePerformanceOptimizationScript()
+                    webView.evaluateJavascript(optimizationScript) { optResult ->
+                        Log.d(TAG, "Performance optimization result: $optResult")
+                    }
+                }
+                cleanResult.contains("error") -> {
+                    showToast("数学公式重新加载失败")
+                    Log.e(TAG, "Math reload error: $cleanResult")
+                }
+                else -> {
+                    showToast("数学公式处理中...")
+                }
+            }
+        }
+    }
+    
+    /**
      * 显示提示信息
      */
     private fun showToast(message: String) {
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+    }
+    
+    /**
+     * 显示 WebView 版本信息
+     */
+    private fun showWebViewVersionInfo() {
+        val versionInfo = getWebViewVersionInfo()
+        AlertDialog.Builder(this)
+            .setTitle("WebView 版本信息")
+            .setMessage(versionInfo)
+            .setPositiveButton("确定", null)
+            .show()
     }
     
     override fun onPause() {
@@ -450,6 +654,13 @@ class MinimalWebViewActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         webView.onResume()
+    }
+    
+    /**
+     * 获取 WebView 版本信息
+     */
+    private fun getWebViewVersionInfo(): String {
+        return MathRenderingHelper.getDiagnosticInfo(this)
     }
     
     override fun onDestroy() {
