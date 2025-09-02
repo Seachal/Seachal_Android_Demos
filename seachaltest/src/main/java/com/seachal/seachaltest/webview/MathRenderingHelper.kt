@@ -38,10 +38,9 @@ object MathRenderingHelper {
     private const val CHROME_VERSION_THRESHOLD = 100
     private const val WEBVIEW_MAJOR_VERSION_THRESHOLD = 100
     
-    // MathJax CDN 地址
-    private const val MATHJAX_CDN_PRIMARY = "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"
-    private const val MATHJAX_CDN_BACKUP = "https://polyfill.io/v3/polyfill.min.js?features=es6"
-    private const val MATHJAX_CDN_BACKUP2 = "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+    // MathJax CDN 地址 - 优先使用 CHTML 以获得更好的兼容性
+    private const val MATHJAX_CDN_PRIMARY = "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+    private const val MATHJAX_CDN_BACKUP = "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"
     
     /**
      * WebView 版本信息
@@ -162,11 +161,24 @@ object MathRenderingHelper {
     }
     
     /**
-     * 生成 MathJax 配置脚本
+     * 生成 MathJax 配置脚本 - 专门处理MathML内容
      */
     fun generateMathJaxConfig(): String {
         return """
             window.MathJax = {
+                options: {
+                    enableMenu: false,
+                    menuOptions: {
+                        settings: {
+                            assistiveMml: false
+                        }
+                    },
+                    processHtmlClass: 'tex2jax_process',
+                    ignoreHtmlClass: 'tex2jax_ignore'
+                },
+                loader: {
+                    load: ['input/tex', 'input/mml', 'output/chtml']
+                },
                 tex: {
                     inlineMath: [['$', '$'], ['\\(', '\\)']],
                     displayMath: [['$$', '$$'], ['\\[', '\\]']],
@@ -174,30 +186,30 @@ object MathRenderingHelper {
                     processEnvironments: true,
                     tags: 'ams'
                 },
-                options: {
-                    ignoreHtmlClass: 'tex2jax_ignore',
-                    processHtmlClass: 'tex2jax_process'
+                mml: {
+                    parseSettings: {
+                        parseData: true
+                    }
                 },
-                svg: {
-                    fontCache: 'local',
+                chtml: {
                     scale: 1.0,
                     minScale: 0.5,
-                    mtextInheritFont: false,
-                    merrorInheritFont: true,
-                    mathmlSpacing: false,
-                    skipAttributes: {},
-                    exFactor: 0.5,
+                    matchFontHeight: false,
                     displayAlign: 'center',
                     displayIndent: '0'
                 },
-                loader: {
-                    load: ['[tex]/ams', '[tex]/color', '[tex]/html']
-                },
                 startup: {
+                    typeset: false,
                     ready: function () {
                         console.log('MathJax is loaded, but not yet initialized');
                         MathJax.startup.defaultReady();
-                        console.log('MathJax is initialized, and the initial typeset is queued');
+                        console.log('MathJax is initialized');
+                        
+                        // 立即隐藏原生math标签，防止显示错误渲染
+                        const style = document.createElement('style');
+                        style.id = 'mathjax-hide-native';
+                        style.textContent = 'math { visibility: hidden !important; opacity: 0 !important; }';
+                        document.head.appendChild(style);
                         
                         // 添加错误处理
                         MathJax.startup.promise.catch(function(err) {
@@ -269,7 +281,7 @@ object MathRenderingHelper {
                 }
                 
                 // 开始加载
-                loadMathJax('$MATHJAX_CDN_PRIMARY', '$MATHJAX_CDN_BACKUP2')
+                loadMathJax('$MATHJAX_CDN_PRIMARY', '$MATHJAX_CDN_BACKUP')
                     .then(function(src) {
                         console.log('MathJax successfully loaded from:', src);
                         
@@ -323,7 +335,7 @@ object MathRenderingHelper {
     }
     
     /**
-     * 生成数学公式重新渲染脚本
+     * 生成数学公式重新渲染脚本 - 专门处理MathML
      */
     fun generateMathRetypesetScript(): String {
         return """
@@ -336,13 +348,35 @@ object MathRenderingHelper {
                     return 'typeset_method_not_available';
                 }
                 
-                console.log('Starting math retypeset...');
+                console.log('Starting MathML retypeset...');
                 
                 try {
+                    // 强制MathJax重新处理所有math元素
                     window.MathJax.typesetPromise().then(function() {
-                        console.log('Math retypeset completed successfully');
+                        console.log('MathJax typeset completed, restoring visibility...');
+                        
+                        // 移除隐藏样式，恢复math标签可见性
+                        const hideStyle = document.getElementById('mathjax-hide-native');
+                        if (hideStyle) {
+                            hideStyle.remove();
+                        }
+                        
+                        // 确保MathJax渲染的内容可见
+                        const mathElements = document.querySelectorAll('math, .MathJax, .mjx-container');
+                        for (let i = 0; i < mathElements.length; i++) {
+                            mathElements[i].style.visibility = 'visible';
+                            mathElements[i].style.opacity = '1';
+                        }
+                        
+                        console.log('Math retypeset and visibility restoration completed');
                     }).catch(function(err) {
                         console.error('Math retypeset failed:', err);
+                        
+                        // 即使失败也要恢复可见性
+                        const hideStyle = document.getElementById('mathjax-hide-native');
+                        if (hideStyle) {
+                            hideStyle.remove();
+                        }
                     });
                     
                     return 'retypeset_started';

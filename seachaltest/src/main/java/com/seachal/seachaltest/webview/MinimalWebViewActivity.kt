@@ -134,6 +134,19 @@ class MinimalWebViewActivity : AppCompatActivity() {
                     super.onPageStarted(view, url, favicon)
                     isMathJaxLoaded = false
                     showToast("开始加载...")
+                    
+                    // 立即注入CSS隐藏原生math标签，防止错误渲染显示
+                    val hideNativeMathScript = """
+                        (function() {
+                            var style = document.createElement('style');
+                            style.id = 'hide-native-math-early';
+                            style.textContent = 'math { visibility: hidden !important; opacity: 0 !important; }';
+                            document.head = document.head || document.getElementsByTagName('head')[0];
+                            document.head.appendChild(style);
+                            console.log('Native math tags hidden early');
+                        })();
+                    """
+                    view?.evaluateJavascript(hideNativeMathScript, null)
                 }
                 
                 override fun onPageFinished(view: WebView?, url: String?) {
@@ -343,21 +356,106 @@ class MinimalWebViewActivity : AppCompatActivity() {
                 "already_loaded" -> {
                     isMathJaxLoaded = true
                     showToast("MathJax 已加载")
+                    forceConvertLatexAndTypeset()
                 }
                 "loading" -> {
                     showToast("MathJax 正在加载...")
                 }
                 "loading_started" -> {
                     showToast("开始加载 MathJax 增强支持")
-                    // 延迟标记为已加载，等待实际加载完成
+                    // 延迟标记为已加载，并强制重新渲染，确保覆盖原生渲染
                     webView.postDelayed({
                         isMathJaxLoaded = true
-                    }, 3000)
+                        showToast("MathJax 加载完成，开始渲染公式...")
+                        forceConvertLatexAndTypeset()
+                    }, 2000) // 2秒延迟，确保 MathJax 完全加载并初始化
                 }
                 else -> {
                     Log.w(TAG, "Unexpected MathJax injection result: $result")
                 }
             }
+        }
+    }
+
+    // 强制MathJax处理MathML并恢复显示
+    private fun forceConvertLatexAndTypeset() {
+        val processScript = """
+            (function() {
+                try {
+                    console.log('Starting force MathML processing...');
+                    
+                    if (!window.MathJax || !window.MathJax.typesetPromise) {
+                        return 'mathjax_not_ready';
+                    }
+                    
+                    // 强制MathJax重新处理所有math元素
+                    window.MathJax.typesetPromise().then(function() {
+                        console.log('MathJax processing completed, restoring visibility...');
+                        
+                        // 移除早期隐藏的样式
+                        var earlyHideStyle = document.getElementById('hide-native-math-early');
+                        if (earlyHideStyle) {
+                            earlyHideStyle.remove();
+                        }
+                        
+                        // 移除MathJax配置中的隐藏样式
+                        var mathJaxHideStyle = document.getElementById('mathjax-hide-native');
+                        if (mathJaxHideStyle) {
+                            mathJaxHideStyle.remove();
+                        }
+                        
+                        // 确保所有数学内容可见
+                        var allMathElements = document.querySelectorAll('math, .MathJax, .mjx-container, .mjx-chtml');
+                        for (var i = 0; i < allMathElements.length; i++) {
+                            allMathElements[i].style.visibility = 'visible';
+                            allMathElements[i].style.opacity = '1';
+                            allMathElements[i].style.display = '';
+                        }
+                        
+                        console.log('Math visibility restoration completed');
+                    }).catch(function(err) {
+                        console.error('MathJax processing failed:', err);
+                        
+                        // 即使失败也要恢复可见性
+                        var earlyHideStyle = document.getElementById('hide-native-math-early');
+                        if (earlyHideStyle) earlyHideStyle.remove();
+                        var mathJaxHideStyle = document.getElementById('mathjax-hide-native');
+                        if (mathJaxHideStyle) mathJaxHideStyle.remove();
+                    });
+                    
+                    return 'processing_started';
+                } catch (e) {
+                    console.error('Force MathML processing error:', e);
+                    return 'error:' + (e.message || e.toString());
+                }
+            })();
+        """
+        webView.evaluateJavascript(processScript) { res ->
+            Log.d(TAG, "Force MathML processing result: $res")
+            showToast("正在处理数学公式...")
+            
+            // 额外保险：延迟再次确保可见性
+            webView.postDelayed({
+                val ensureVisibilityScript = """
+                    (function() {
+                        var hideStyles = document.querySelectorAll('#hide-native-math-early, #mathjax-hide-native');
+                        for (var i = 0; i < hideStyles.length; i++) {
+                            hideStyles[i].remove();
+                        }
+                        
+                        var allMathElements = document.querySelectorAll('math, .MathJax, .mjx-container, .mjx-chtml');
+                        for (var i = 0; i < allMathElements.length; i++) {
+                            allMathElements[i].style.visibility = 'visible';
+                            allMathElements[i].style.opacity = '1';
+                        }
+                        return 'visibility_ensured';
+                    })();
+                """
+                webView.evaluateJavascript(ensureVisibilityScript) { result ->
+                    Log.d(TAG, "Ensure visibility result: $result")
+                    showToast("数学公式处理完成")
+                }
+            }, 2000)
         }
     }
     
@@ -610,6 +708,13 @@ class MinimalWebViewActivity : AppCompatActivity() {
                 cleanResult.contains("retypeset_started") -> {
                     showToast("数学公式重新渲染中...")
                     
+                    // 检查渲染是否完成
+                    webView.postDelayed({
+                        // 简单地通知用户渲染已尝试
+                        showToast("数学公式渲染完成")
+                        Log.d(TAG, "Math re-render process finished.")
+                    }, 1500) // 等待1.5秒让渲染完成
+
                     // 应用性能优化
                     val optimizationScript = MathRenderingHelper.generatePerformanceOptimizationScript()
                     webView.evaluateJavascript(optimizationScript) { optResult ->
