@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/scroll_view"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:background="@color/colorPrimary"
+    tools:context=".filedownload.FileOpenTestActivity">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <!-- 标题 -->
+        <TextView
+            android:id="@+id/tv_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="🧪 文件打开方式测试对比"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:textColor="@android:color/white"
+            android:textAlignment="center"
+            android:background="@drawable/bg_rounded_card"
+            android:padding="16dp"
+            android:layout_marginBottom="16dp"
+            android:elevation="4dp" />
+
+        <!-- 文件信息卡片 -->
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="6dp"
+            app:cardBackgroundColor="@android:color/white">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="📋 测试文件信息"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/colorPrimary"
+                    android:layout_marginBottom="8dp" />
+
+                <TextView
+                    android:id="@+id/tv_file_info"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="测试文件: 等待加载..."
+                    android:textSize="14sp"
+                    android:textColor="@android:color/black"
+                    android:background="@drawable/bg_info_box"
+                    android:padding="12dp" />
+
+                <!-- 下载按钮 -->
+                <ProgressBar
+                    android:id="@+id/progress_bar"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginBottom="12dp"
+                    android:visibility="gone"
+                    android:progressTint="@color/colorAccent" />
+
+                <Button
+                    android:id="@+id/btn_download_file"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="⬇️ 准备测试文件"
+                    android:textColor="@android:color/white"
+                    android:background="@drawable/btn_success"
+                    android:padding="12dp"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="8dp" />
+
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <!-- 测试方法卡片 -->
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="6dp"
+            app:cardBackgroundColor="@android:color/white">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="🚀 文件打开方式测试"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/colorPrimary"
+                    android:layout_marginBottom="16dp" />
+
+                <!-- 测试按钮组 -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <Button
+                        android:id="@+id/btn_test_method1"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="📋 方法1: createChooser应用选择器"
+                        android:textColor="@android:color/white"
+                        android:background="@drawable/btn_primary"
+                        android:padding="12dp"
+                        android:layout_marginBottom="8dp"
+                        android:enabled="false" />
+
+                    <Button
+                        android:id="@+id/btn_test_method2"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="🔧 方法2: FileUtil.openAssignFolder"
+                        android:textColor="@android:color/white"
+                        android:background="@drawable/btn_info"
+                        android:padding="12dp"
+                        android:layout_marginBottom="8dp"
+                        android:enabled="false" />
+
+                    <Button
+                        android:id="@+id/btn_test_method3"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="📄 方法3: WPS应用专门打开"
+                        android:textColor="@android:color/white"
+                        android:background="@drawable/btn_warning"
+                        android:padding="12dp"
+                        android:layout_marginBottom="8dp"
+                        android:enabled="false" />
+
+                    <Button
+                        android:id="@+id/btn_test_method4"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="🔧 方法4: 系统默认应用打开"
+                        android:textColor="@android:color/white"
+                        android:background="@drawable/btn_success"
+                        android:padding="12dp"
+                        android:enabled="false" />
+
+                </LinearLayout>
+
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <!-- 测试结果卡片 -->
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="6dp"
+            app:cardBackgroundColor="@android:color/white">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="12dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="📊 测试结果日志"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/colorPrimary" />
+
+                    <Button
+                        android:id="@+id/btn_clear_results"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="🧹 清空"
+                        android:textColor="@android:color/white"
+                        android:background="@drawable/btn_danger"
+                        android:padding="8dp"
+                        android:textSize="12sp" />
+
+                </LinearLayout>
+
+                <ScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="300dp"
+                    android:background="@drawable/bg_info_box">
+
+                    <TextView
+                        android:id="@+id/tv_test_results"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="等待开始测试..."
+                        android:textSize="12sp"
+                        android:textColor="@android:color/black"
+                        android:fontFamily="monospace"
+                        android:padding="12dp"
+                        android:scrollbars="vertical" />
+
+                </ScrollView>
+
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <!-- 说明文字 -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="💡 测试说明：\n1. 方法1: 使用Intent.createChooser显示应用选择器\n2. 方法2: 使用现有FileUtil直接打开\n3. 方法3: 专门使用WPS应用打开\n4. 方法4: 使用系统默认应用打开\n\n对比不同方式的效果和用户体验"
+            android:textSize="12sp"
+            android:textColor="@android:color/white"
+            android:background="@drawable/bg_rounded_card"
+            android:padding="12dp"
+            android:layout_marginTop="8dp" />
+
+    </LinearLayout>
+
+</ScrollView>

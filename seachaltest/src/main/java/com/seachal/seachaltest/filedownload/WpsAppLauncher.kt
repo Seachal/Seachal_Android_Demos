@@ -257,7 +257,7 @@ class WpsAppLauncher(private val context: Context) {
      * @return MIME 类型
      */
     private fun getMimeType(file: File): String {
-        val extension = file.extension.lowercase()
+        val extension = file.extension.toLowerCase()
         return SUPPORTED_MIME_TYPES[extension] ?: "application/octet-stream"
     }
     
@@ -275,7 +275,7 @@ class WpsAppLauncher(private val context: Context) {
      * @return 是否支持
      */
     fun isFileTypeSupported(fileName: String): Boolean {
-        val extension = File(fileName).extension.lowercase()
+        val extension = File(fileName).extension.toLowerCase()
         return SUPPORTED_MIME_TYPES.containsKey(extension)
     }
 }

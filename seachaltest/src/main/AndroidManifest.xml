@@ -456,6 +456,13 @@
             android:label="📁 文件下载与WPS打开演示"
             android:configChanges="orientation|screenSize|keyboardHidden" />
             
+        <!-- 文件打开方式测试对比 -->
+        <activity
+            android:name=".filedownload.FileOpenTestActivity"
+            android:exported="false"
+            android:label="🧪 文件打开方式测试对比"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+            
         <!-- FileProvider 配置 -->
         <provider
             android:name="androidx.core.content.FileProvider"

@@ -95,6 +95,7 @@ import com.seachal.seachaltest.tablet.TabletAdaptationTestActivity;
 import com.seachal.seachaltest.tablet.SimpleTabletTestActivity;
 import com.seachal.seachaltest.viewpager2.Viewpager2Activity;
 import com.seachal.seachaltest.filedownload.FileDownloadWpsActivity;
+import com.seachal.seachaltest.filedownload.FileOpenTestActivity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -363,6 +364,7 @@ public class CategorizedMainMenuActivity extends AppCompatActivity {
         systemCategory.addActivity(new StartActivityBean("getDimension测试", "测试不同获取尺寸方法的区别", GetDimensionActivity.class));
         systemCategory.addActivity(new StartActivityBean("SeekBar同步", "多个进度条同步控制", SeekBarSynchronizeActivity.class));
         systemCategory.addActivity(new StartActivityBean("📁 文件下载与WPS打开演示", "模拟文件下载功能，支持使用WPS应用打开压缩文件", FileDownloadWpsActivity.class));
+        systemCategory.addActivity(new StartActivityBean("🧪 文件打开方式测试对比", "对比多种打开压缩文件的方式，包括应用选择器、FileUtil、WPS专用等", FileOpenTestActivity.class));
         categories.add(systemCategory);
 
         // 多媒体功能
