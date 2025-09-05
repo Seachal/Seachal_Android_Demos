@@ -6,6 +6,9 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.GET_TASKS" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 文件下载和外部存储权限 -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     
     <!-- Android 11+ 包可见性声明 - 用于应用安装检查 -->
     <queries>
@@ -25,6 +28,13 @@
         <package android:name="com.android.chrome" />
         <!-- 百度 -->
         <package android:name="com.baidu.searchbox" />
+        
+        <!-- WPS 应用包名 -->
+        <package android:name="cn.wps.moffice_eng" />
+        <package android:name="cn.wps.moffice" />
+        <package android:name="com.kingsoft.writer" />
+        <package android:name="com.kingsoft.presentation" />
+        <package android:name="com.kingsoft.spreadsheets" />
         
         <!-- 通用查询：所有启动器应用 -->
         <intent>
@@ -438,6 +448,24 @@
             android:label="📱 简化平板适配测试"
             android:screenOrientation="unspecified"
             android:configChanges="orientation|screenSize|keyboardHidden" />
+            
+        <!-- 文件下载和 WPS 打开演示 -->
+        <activity
+            android:name=".filedownload.FileDownloadWpsActivity"
+            android:exported="false"
+            android:label="📁 文件下载与WPS打开演示"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+            
+        <!-- FileProvider 配置 -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_provider_paths" />
+        </provider>
             
     </application>
 

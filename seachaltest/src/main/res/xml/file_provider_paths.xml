@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    
+    <!-- 应用内部存储目录 -->
+    <files-path name="internal_files" path="." />
+    
+    <!-- 应用内部缓存目录 -->
+    <cache-path name="internal_cache" path="." />
+    
+    <!-- 外部存储根目录 -->
+    <external-path name="external_storage" path="." />
+    
+    <!-- 应用外部存储目录 -->
+    <external-files-path name="external_files" path="." />
+    
+    <!-- 应用外部存储下载目录 -->
+    <external-files-path name="external_downloads" path="Download/" />
+    
+    <!-- 应用外部缓存目录 -->
+    <external-cache-path name="external_cache" path="." />
+    
+    <!-- 公共下载目录 -->
+    <external-path name="public_downloads" path="Download/" />
+    
+</paths>
