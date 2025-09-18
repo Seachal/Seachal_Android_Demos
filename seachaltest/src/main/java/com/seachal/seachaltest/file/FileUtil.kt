@@ -8,9 +8,8 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import androidx.core.content.FileProvider
-import com.hjq.toast.ToastUtils
-import com.tencent.bugly.crashreport.CrashReport
-import com.zxxk.base.ZxxkApplication
+import com.blankj.utilcode.util.ToastUtils
+
 import java.io.File
 import java.util.Locale
 

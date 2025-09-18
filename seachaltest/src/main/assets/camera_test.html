@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebView 相机功能测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+        }
+        
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(45deg, #FF6B00, #FFA726);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+        
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 20px;
+        }
+        
+        .camera-section {
+            margin-bottom: 25px;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .video-container {
+            position: relative;
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        #videoElement,
+        .video-element {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            display: none;
+        }
+        
+        .video-element.active {
+            display: block;
+        }
+        
+        .video-placeholder {
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(45deg, #f0f0f0, #e0e0e0);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            border-radius: 12px;
+        }
+        
+        .video-placeholder .icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+        
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(45deg, #FF6B00, #FF8E53);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 107, 0, 0.3);
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 0, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #495057;
+            border: 1px solid #dee2e6;
+        }
+        
+        .btn-secondary:hover:not(:disabled) {
+            background: #e9ecef;
+            transform: translateY(-1px);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(45deg, #dc3545, #e85565);
+            color: white;
+            box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        .camera-switch {
+            margin-bottom: 15px;
+        }
+        
+        .switch-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+        
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: 0.4s;
+            border-radius: 24px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: #FF6B00;
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        
+        .photo-section {
+            margin-top: 25px;
+        }
+        
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .photo-item {
+            position: relative;
+            aspect-ratio: 1;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .photo-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .photo-item .delete-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 20px;
+            height: 20px;
+            background: rgba(220, 53, 69, 0.8);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .info-section {
+            background: #e8f4f8;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .info-label {
+            color: #666;
+        }
+        
+        .info-value {
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .log-section {
+            margin-top: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+        }
+        
+        .log-content {
+            max-height: 150px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.4;
+            background: #fff;
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .error-message {
+            background: #fee;
+            color: #c33;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-left: 4px solid #dc3545;
+        }
+        
+        .success-message {
+            background: #efe;
+            color: #383;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-left: 4px solid #28a745;
+        }
+        
+        @media (max-width: 480px) {
+            .controls {
+                flex-direction: column;
+            }
+            
+            .btn {
+                min-width: auto;
+            }
+            
+            .header h1 {
+                font-size: 20px;
+            }
+            
+            .photo-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📷 WebView 相机功能测试</h1>
+            <p>在 Android WebView 中直接调用设备相机</p>
+        </div>
+        
+        <div class="content">
+            <!-- 相机预览区域 -->
+            <div class="camera-section">
+                <div class="section-title">
+                    🎥 相机预览
+                </div>
+                
+                <div class="video-container">
+                    <video id="videoElement" autoplay playsinline class="video-element"></video>
+                    <div id="videoPlaceholder" class="video-placeholder">
+                        <div class="icon">📷</div>
+                        <div>点击下方按钮启动相机</div>
+                    </div>
+                </div>
+                
+                <!-- 相机切换 -->
+                <div class="camera-switch">
+                    <div class="switch-container">
+                        <span>📱 前置摄像头</span>
+                        <label class="switch" for="cameraSwitch" title="切换前后摄像头">
+                            <input type="checkbox" id="cameraSwitch" aria-label="切换前后摄像头">
+                            <span class="slider"></span>
+                        </label>
+                        <span>📷 后置摄像头</span>
+                    </div>
+                </div>
+                
+                <!-- 控制按钮 -->
+                <div class="controls">
+                    <button class="btn btn-primary" id="startBtn">
+                        🚀 启动相机
+                    </button>
+                    <button class="btn btn-secondary" id="captureBtn" disabled>
+                        📸 拍照
+                    </button>
+                    <button class="btn btn-danger" id="stopBtn" disabled>
+                        ⏹️ 停止
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 拍照结果区域 -->
+            <div class="photo-section">
+                <div class="section-title">
+                    📸 拍照结果 (<span id="photoCount">0</span>)
+                </div>
+                <div class="photo-grid" id="photoGrid"></div>
+            </div>
+            
+            <!-- 设备信息 -->
+            <div class="info-section">
+                <div class="section-title">ℹ️ 设备信息</div>
+                <div class="info-item">
+                    <span class="info-label">用户代理:</span>
+                    <span class="info-value" id="userAgent">检测中...</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">屏幕分辨率:</span>
+                    <span class="info-value" id="screenSize">检测中...</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">支持摄像头:</span>
+                    <span class="info-value" id="cameraSupport">检测中...</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">当前时间:</span>
+                    <span class="info-value" id="currentTime">--</span>
+                </div>
+            </div>
+            
+            <!-- 操作日志 -->
+            <div class="log-section">
+                <div class="section-title">📝 操作日志</div>
+                <div class="log-content" id="logContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class CameraController {
+            constructor() {
+                this.videoElement = document.getElementById('videoElement');
+                this.videoPlaceholder = document.getElementById('videoPlaceholder');
+                this.startBtn = document.getElementById('startBtn');
+                this.captureBtn = document.getElementById('captureBtn');
+                this.stopBtn = document.getElementById('stopBtn');
+                this.cameraSwitch = document.getElementById('cameraSwitch');
+                this.photoGrid = document.getElementById('photoGrid');
+                this.photoCount = document.getElementById('photoCount');
+                this.logContent = document.getElementById('logContent');
+                
+                this.currentStream = null;
+                this.facingMode = 'environment'; // 'user' 为前置, 'environment' 为后置
+                this.photoCounter = 0;
+                
+                this.initEventListeners();
+                this.updateDeviceInfo();
+                this.updateTime();
+                
+                // 每秒更新时间
+                setInterval(() => this.updateTime(), 1000);
+            }
+            
+            initEventListeners() {
+                this.startBtn.addEventListener('click', () => this.startCamera());
+                this.captureBtn.addEventListener('click', () => this.capturePhoto());
+                this.stopBtn.addEventListener('click', () => this.stopCamera());
+                this.cameraSwitch.addEventListener('change', () => this.switchCamera());
+                
+                // 监听页面卸载事件，确保停止摄像头
+                window.addEventListener('beforeunload', () => {
+                    if (this.currentStream) {
+                        this.stopCamera();
+                    }
+                });
+            }
+            
+            async startCamera() {
+                try {
+                    this.log('🚀 正在启动相机...');
+                    
+                    // 检查浏览器支持
+                    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                        throw new Error('浏览器不支持访问媒体设备');
+                    }
+                    
+                    // 配置相机约束
+                    const constraints = {
+                        video: {
+                            facingMode: this.facingMode,
+                            width: { ideal: 1280 },
+                            height: { ideal: 720 }
+                        },
+                        audio: false // 纯相机功能，不需要音频
+                    };
+                    
+                    this.log(`📷 请求相机权限 (${this.facingMode === 'user' ? '前置' : '后置'})...`);
+                    
+                    // 获取媒体流
+                    this.currentStream = await navigator.mediaDevices.getUserMedia(constraints);
+                    
+                    // 设置视频源
+                    this.videoElement.srcObject = this.currentStream;
+                    
+                    // 显示视频，隐藏占位符
+                    this.videoPlaceholder.style.display = 'none';
+                    this.videoElement.classList.add('active');
+                    
+                    // 更新按钮状态
+                    this.startBtn.disabled = true;
+                    this.captureBtn.disabled = false;
+                    this.stopBtn.disabled = false;
+                    this.cameraSwitch.disabled = false;
+                    
+                    this.log('✅ 相机启动成功!');
+                    this.showMessage('相机启动成功!', 'success');
+                    
+                    // 获取视频轨道信息
+                    const videoTrack = this.currentStream.getVideoTracks()[0];
+                    const settings = videoTrack.getSettings();
+                    this.log(`📊 相机设置: ${settings.width}x${settings.height}, 设备: ${videoTrack.label}`);
+                    
+                } catch (error) {
+                    this.log(`❌ 启动相机失败: ${error.message}`);
+                    this.showMessage(`启动相机失败: ${error.message}`, 'error');
+                    
+                    // 重置按钮状态
+                    this.startBtn.disabled = false;
+                    this.captureBtn.disabled = true;
+                    this.stopBtn.disabled = true;
+                }
+            }
+            
+            capturePhoto() {
+                try {
+                    if (!this.currentStream) {
+                        throw new Error('相机未启动');
+                    }
+                    
+                    this.log('📸 正在拍照...');
+                    
+                    // 创建 canvas 元素
+                    const canvas = document.createElement('canvas');
+                    const context = canvas.getContext('2d');
+                    
+                    // 设置 canvas 尺寸
+                    canvas.width = this.videoElement.videoWidth;
+                    canvas.height = this.videoElement.videoHeight;
+                    
+                    // 绘制当前视频帧到 canvas
+                    context.drawImage(this.videoElement, 0, 0, canvas.width, canvas.height);
+                    
+                    // 转换为 base64 图片数据
+                    const imageData = canvas.toDataURL('image/jpeg', 0.8);
+                    
+                    // 添加到照片网格
+                    this.addPhotoToGrid(imageData);
+                    
+                    this.photoCounter++;
+                    this.photoCount.textContent = this.photoCounter;
+                    
+                    this.log(`✅ 拍照成功! 尺寸: ${canvas.width}x${canvas.height}`);
+                    this.showMessage('拍照成功!', 'success');
+                    
+                    // 简单的拍照动画效果
+                    this.videoElement.style.filter = 'brightness(1.5)';
+                    setTimeout(() => {
+                        this.videoElement.style.filter = 'none';
+                    }, 150);
+                    
+                } catch (error) {
+                    this.log(`❌ 拍照失败: ${error.message}`);
+                    this.showMessage(`拍照失败: ${error.message}`, 'error');
+                }
+            }
+            
+            stopCamera() {
+                try {
+                    this.log('⏹️ 正在停止相机...');
+                    
+                    if (this.currentStream) {
+                        // 停止所有轨道
+                        this.currentStream.getTracks().forEach(track => {
+                            track.stop();
+                        });
+                        this.currentStream = null;
+                    }
+                    
+                    // 清除视频源
+                    this.videoElement.srcObject = null;
+                    
+                    // 显示占位符，隐藏视频
+                    this.videoElement.classList.remove('active');
+                    this.videoPlaceholder.style.display = 'flex';
+                    
+                    // 更新按钮状态
+                    this.startBtn.disabled = false;
+                    this.captureBtn.disabled = true;
+                    this.stopBtn.disabled = true;
+                    this.cameraSwitch.disabled = true;
+                    
+                    this.log('✅ 相机已停止');
+                    this.showMessage('相机已停止', 'success');
+                    
+                } catch (error) {
+                    this.log(`❌ 停止相机失败: ${error.message}`);
+                    this.showMessage(`停止相机失败: ${error.message}`, 'error');
+                }
+            }
+            
+            async switchCamera() {
+                if (!this.currentStream) {
+                    return;
+                }
+                
+                try {
+                    this.log('🔄 正在切换摄像头...');
+                    
+                    // 切换前后置摄像头
+                    this.facingMode = this.cameraSwitch.checked ? 'user' : 'environment';
+                    
+                    // 停止当前流
+                    this.currentStream.getTracks().forEach(track => track.stop());
+                    
+                    // 重新启动相机
+                    await this.startCamera();
+                    
+                } catch (error) {
+                    this.log(`❌ 切换摄像头失败: ${error.message}`);
+                    this.showMessage(`切换摄像头失败: ${error.message}`, 'error');
+                    
+                    // 恢复开关状态
+                    this.cameraSwitch.checked = this.facingMode === 'user';
+                }
+            }
+            
+            addPhotoToGrid(imageData) {
+                const photoItem = document.createElement('div');
+                photoItem.className = 'photo-item';
+                
+                const img = document.createElement('img');
+                img.src = imageData;
+                img.alt = `照片 ${this.photoCounter + 1}`;
+                
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'delete-btn';
+                deleteBtn.innerHTML = '×';
+                deleteBtn.title = '删除照片';
+                deleteBtn.addEventListener('click', () => {
+                    photoItem.remove();
+                    this.photoCounter--;
+                    this.photoCount.textContent = this.photoCounter;
+                    this.log('🗑️ 删除了一张照片');
+                });
+                
+                photoItem.appendChild(img);
+                photoItem.appendChild(deleteBtn);
+                this.photoGrid.appendChild(photoItem);
+                
+                // 滚动到最新照片
+                photoItem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+            
+            updateDeviceInfo() {
+                // 更新用户代理
+                document.getElementById('userAgent').textContent = 
+                    navigator.userAgent.length > 50 ? 
+                    navigator.userAgent.substring(0, 50) + '...' : 
+                    navigator.userAgent;
+                
+                // 更新屏幕分辨率
+                document.getElementById('screenSize').textContent = 
+                    `${screen.width} × ${screen.height} (${window.devicePixelRatio}x)`;
+                
+                // 检查相机支持
+                if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                    document.getElementById('cameraSupport').textContent = '✅ 支持';
+                    document.getElementById('cameraSupport').style.color = '#28a745';
+                } else {
+                    document.getElementById('cameraSupport').textContent = '❌ 不支持';
+                    document.getElementById('cameraSupport').style.color = '#dc3545';
+                }
+            }
+            
+            updateTime() {
+                const now = new Date();
+                document.getElementById('currentTime').textContent = 
+                    now.toLocaleString('zh-CN', {
+                        year: 'numeric',
+                        month: '2-digit',
+                        day: '2-digit',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit'
+                    });
+            }
+            
+            log(message) {
+                const now = new Date();
+                const timestamp = now.toLocaleTimeString('zh-CN');
+                const logEntry = `[${timestamp}] ${message}\n`;
+                
+                this.logContent.textContent += logEntry;
+                this.logContent.scrollTop = this.logContent.scrollHeight;
+                
+                // 输出到控制台
+                console.log(logEntry);
+            }
+            
+            showMessage(text, type = 'info') {
+                const existingMessage = document.querySelector('.error-message, .success-message');
+                if (existingMessage) {
+                    existingMessage.remove();
+                }
+                
+                const message = document.createElement('div');
+                message.className = type === 'error' ? 'error-message' : 'success-message';
+                message.textContent = text;
+                
+                const content = document.querySelector('.content');
+                content.insertBefore(message, content.firstChild);
+                
+                // 3秒后自动移除
+                setTimeout(() => {
+                    if (message.parentNode) {
+                        message.remove();
+                    }
+                }, 3000);
+            }
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            const cameraController = new CameraController();
+            
+            // 暴露到全局作用域，便于调试
+            window.cameraController = cameraController;
+            
+            console.log('📷 WebView 相机功能测试页面已加载');
+            console.log('🎯 使用 window.cameraController 进行调试');
+        });
+    </script>
+</body>
+</html>

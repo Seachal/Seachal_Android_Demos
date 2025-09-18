@@ -10,6 +10,14 @@
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     
+    <!-- WebView 相机权限 -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.front" android:required="false" />
+    
     <!-- Android 11+ 包可见性声明 - 用于应用安装检查 -->
     <queries>
         <!-- 微信 -->
@@ -462,6 +470,14 @@
             android:exported="false"
             android:label="🧪 文件打开方式测试对比"
             android:configChanges="orientation|screenSize|keyboardHidden" />
+            
+        <!-- WebView 相机功能演示 -->
+        <activity
+            android:name=".webview.WebViewCameraActivity"
+            android:exported="false"
+            android:label="📷 WebView相机功能演示"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:theme="@style/AppTheme" />
             
         <!-- FileProvider 配置 -->
         <provider

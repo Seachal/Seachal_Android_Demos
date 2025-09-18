@@ -164,6 +164,13 @@ class WebViewMenuActivity : AppCompatActivity() {
                 "只保留状态栏和导航栏，其他全部为网页内容区域",
                 MinimalWebViewActivity::class.java
             ))
+            
+            // WebView 相机功能演示
+            add(StartActivityBean(
+                "📷 WebView 相机功能",
+                "演示在 WebView 中调用设备相机，实现网页端相机访问功能",
+                WebViewCameraActivity::class.java
+            ))
         }
     }
     
