@@ -1,4 +1,4 @@
-package com.zxxk.util
+package com.seachal.seachaltest.file
 
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -68,7 +68,7 @@ object FileUtil {
         if (dotIndex < 0) {
             return type
         }
-        val end: String = fileName.substring(dotIndex).lowercase(Locale.getDefault())
+        val end: String = fileName.substring(dotIndex).toLowerCase(Locale.getDefault())
         for (strings in mineMapTable) {
             if (end == strings[0]) {
                 type = strings[1]
@@ -77,12 +77,11 @@ object FileUtil {
         return type
     }
 
-    fun readCrashLogContent(filePath: String): String {
+    fun readCrashLogContent(context: Context, filePath: String): String {
         // 添加空值检查
-        val application = ZxxkApplication.instance
-        application.baseContext ?: return ""
+        context ?: return ""
 
-        val path = ZxxkApplication.instance.baseContext.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)?.absolutePath
+        val path = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)?.absolutePath
             ?.plus(File.separator + "xkw" + File.separator) ?: return ""
 
         val crashLogFile = File(path, filePath)
@@ -102,7 +101,7 @@ object FileUtil {
                 reader.readText()
             }
         } catch (e: Exception) {
-            CrashReport.postCatchedException(e)
+            e.printStackTrace()
             ""
         }
     }
@@ -110,7 +109,7 @@ object FileUtil {
     fun openAssignFolder13(context: Context, downloadFilePath: String) {
         val file = File(downloadFilePath)
         if (!file.exists()) {
-            ToastUtil.showToast("文件不存在")
+            ToastUtils.showShort("文件不存在")
             return
         }
 
@@ -184,7 +183,7 @@ object FileUtil {
 //                    Toast.makeText(this, "打开文件失败: ${e.message}", Toast.LENGTH_SHORT).show()
                 }
             } else {
-                ToastUtil.showToast("没有找到可以打开此文件的应用")
+                ToastUtils.showShort("没有找到可以打开此文件的应用")
             }
 
 //            // 检查是否有默认应用
@@ -197,7 +196,7 @@ object FileUtil {
     fun openAssignFolder(context: Context, downloadFilePath: String) {
         val file = File(downloadFilePath)
         if (!file.exists()) {
-            ToastUtil.showToast("文件不存在")
+            ToastUtils.showShort("文件不存在")
             return
         }
 
@@ -217,7 +216,7 @@ object FileUtil {
             if (intent.resolveActivity(context.packageManager) != null) {
                 context.startActivity(intent)
             } else {
-                ToastUtils.show("未找到可打开此文件的应用～")
+                ToastUtils.showShort("未找到可打开此文件的应用～")
             }
         } catch (e: ActivityNotFoundException) {
             e.printStackTrace()
@@ -239,7 +238,7 @@ object FileUtil {
     fun openFileWithChooser(context: Context, filePath: String, chooserTitle: String = "选择一个应用来打开文件") {
         val file = File(filePath)
         if (!file.exists()) {
-            ToastUtils.show("文件不存在～")
+            ToastUtils.showShort("文件不存在～")
             return
         }
         
@@ -263,11 +262,11 @@ object FileUtil {
             if (intent.resolveActivity(context.packageManager) != null) {
                 context.startActivity(chooser)
             } else {
-                ToastUtils.show("未找到可打开此文件的应用～")
+                ToastUtils.showShort("未找到可打开此文件的应用～")
             }
         } catch (e: Exception) {
             e.printStackTrace()
-            ToastUtils.show("打开文件失败: ${e.message}")
+            ToastUtils.showShort("打开文件失败: ${e.message}")
         }
     }
 
