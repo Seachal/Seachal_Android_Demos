@@ -171,6 +171,13 @@ class WebViewMenuActivity : AppCompatActivity() {
                 "演示在 WebView 中调用设备相机，实现网页端相机访问功能",
                 WebViewCameraActivity::class.java
             ))
+            
+            // WebView 相机实时预览演示
+            add(StartActivityBean(
+                "📱 WebView 相机实时预览",
+                "类似原生相机应用的持续预览功能，实现拍照前的内容选择",
+                WebViewCameraPreviewActivity::class.java
+            ))
         }
     }
     

@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>相机实时预览</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #000;
+            overflow: hidden;
+            height: 100vh;
+            position: relative;
+        }
+        
+        /* 主预览容器 */
+        .preview-container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            background: #000;
+            overflow: hidden;
+        }
+        
+        /* 视频预览 */
+        .video-preview {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            background: #000;
+            display: none;
+        }
+        
+        .video-preview.active {
+            display: block;
+        }
+        
+        /* 预览占位符 */
+        .preview-placeholder {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #1a1a1a 0%, #000 100%);
+            color: white;
+            z-index: 1;
+        }
+        
+        .preview-placeholder.hidden {
+            display: none;
+        }
+        
+        .placeholder-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            opacity: 0.6;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+        
+        .placeholder-text {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+        
+        .placeholder-subtitle {
+            font-size: 14px;
+            color: #ccc;
+            text-align: center;
+            line-height: 1.4;
+        }
+        
+        /* 顶部控制栏 */
+        .top-controls {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.8), transparent);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            z-index: 10;
+        }
+        
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .control-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+        }
+        
+        .control-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+        
+        .control-btn.active {
+            background: #FF6B00;
+            color: white;
+        }
+        
+        /* 网格线 */
+        .grid-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .grid-overlay.active {
+            opacity: 1;
+        }
+        
+        .grid-line {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .grid-line.vertical {
+            width: 1px;
+            height: 100%;
+            top: 0;
+        }
+        
+        .grid-line.horizontal {
+            width: 100%;
+            height: 1px;
+            left: 0;
+        }
+        
+        /* 焦点框 */
+        .focus-ring {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            border: 2px solid #FF6B00;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 6;
+            opacity: 0;
+            transform: scale(1.5);
+            transition: all 0.3s ease;
+        }
+        
+        .focus-ring.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        /* 底部控制栏 */
+        .bottom-controls {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 120px;
+            background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            padding: 20px;
+        }
+        
+        .capture-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 40px;
+        }
+        
+        /* 拍照按钮 */
+        .capture-btn {
+            width: 80px;
+            height: 80px;
+            border: 4px solid white;
+            border-radius: 50%;
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .capture-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .capture-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .capture-btn::before {
+            content: '';
+            width: 60px;
+            height: 60px;
+            background: white;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+        }
+        
+        .capture-btn:active::before {
+            background: #FF6B00;
+        }
+        
+        /* 次要控制按钮 */
+        .secondary-btn {
+            width: 50px;
+            height: 50px;
+            border: 2px solid rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+        }
+        
+        .secondary-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: white;
+        }
+        
+        /* 拍照计数 */
+        .photo-counter {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            z-index: 10;
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+        }
+        
+        /* 拍照闪光效果 */
+        .flash-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 15;
+            transition: opacity 0.1s ease;
+        }
+        
+        .flash-overlay.active {
+            opacity: 0.8;
+        }
+        
+        /* 状态指示器 */
+        .status-indicator {
+            position: absolute;
+            bottom: 140px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            z-index: 10;
+            opacity: 0;
+            transition: all 0.3s ease;
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+        }
+        
+        .status-indicator.show {
+            opacity: 1;
+        }
+        
+        /* 预览画廊 */
+        .preview-gallery {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.6);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+        
+        .preview-gallery:hover {
+            transform: scale(1.1);
+            border-color: white;
+        }
+        
+        .gallery-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .gallery-placeholder {
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 20px;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 480px) {
+            .capture-btn {
+                width: 70px;
+                height: 70px;
+            }
+            
+            .capture-btn::before {
+                width: 50px;
+                height: 50px;
+            }
+            
+            .secondary-btn {
+                width: 45px;
+                height: 45px;
+                font-size: 18px;
+            }
+            
+            .capture-container {
+                gap: 30px;
+            }
+        }
+        
+        /* 禁用选择和缩放 */
+        video {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="preview-container">
+        <!-- 视频预览 -->
+        <video id="videoPreview" class="video-preview" autoplay playsinline muted></video>
+        
+        <!-- 预览占位符 -->
+        <div id="previewPlaceholder" class="preview-placeholder">
+            <div class="placeholder-icon">📷</div>
+            <div class="placeholder-text">相机预览准备中</div>
+            <div class="placeholder-subtitle">
+                正在初始化相机设备<br>
+                请稍候...
+            </div>
+        </div>
+        
+        <!-- 网格线覆盖层 -->
+        <div id="gridOverlay" class="grid-overlay">
+            <div class="grid-line vertical" style="left: 33.33%;"></div>
+            <div class="grid-line vertical" style="left: 66.66%;"></div>
+            <div class="grid-line horizontal" style="top: 33.33%;"></div>
+            <div class="grid-line horizontal" style="top: 66.66%;"></div>
+        </div>
+        
+        <!-- 焦点环 -->
+        <div id="focusRing" class="focus-ring"></div>
+        
+        <!-- 拍照闪光效果 -->
+        <div id="flashOverlay" class="flash-overlay"></div>
+        
+        <!-- 顶部控制栏 -->
+        <div class="top-controls">
+            <div class="control-group">
+                <button id="gridBtn" class="control-btn" title="网格线">⚏</button>
+                <button id="timerBtn" class="control-btn" title="定时器">⏰</button>
+            </div>
+            <div class="control-group">
+                <button id="flashBtn" class="control-btn" title="闪光灯">⚡</button>
+                <button id="settingsBtn" class="control-btn" title="设置">⚙️</button>
+            </div>
+        </div>
+        
+        <!-- 拍照计数 -->
+        <div id="photoCounter" class="photo-counter">📸 0</div>
+        
+        <!-- 状态指示器 -->
+        <div id="statusIndicator" class="status-indicator"></div>
+        
+        <!-- 底部控制栏 -->
+        <div class="bottom-controls">
+            <div class="capture-container">
+                <!-- 预览画廊 -->
+                <div id="previewGallery" class="preview-gallery" title="查看照片">
+                    <div id="galleryPlaceholder" class="gallery-placeholder">📁</div>
+                    <img id="galleryImage" class="gallery-image" style="display: none;" alt="最新照片">
+                </div>
+                
+                <!-- 主拍照按钮 -->
+                <button id="captureBtn" class="capture-btn" title="拍照"></button>
+                
+                <!-- 切换摄像头 -->
+                <button id="switchBtn" class="secondary-btn" title="切换摄像头">🔄</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class CameraPreview {
+            constructor() {
+                this.videoElement = document.getElementById('videoPreview');
+                this.previewPlaceholder = document.getElementById('previewPlaceholder');
+                this.captureBtn = document.getElementById('captureBtn');
+                this.switchBtn = document.getElementById('switchBtn');
+                this.gridBtn = document.getElementById('gridBtn');
+                this.gridOverlay = document.getElementById('gridOverlay');
+                this.focusRing = document.getElementById('focusRing');
+                this.flashOverlay = document.getElementById('flashOverlay');
+                this.photoCounter = document.getElementById('photoCounter');
+                this.statusIndicator = document.getElementById('statusIndicator');
+                this.previewGallery = document.getElementById('previewGallery');
+                this.galleryImage = document.getElementById('galleryImage');
+                this.galleryPlaceholder = document.getElementById('galleryPlaceholder');
+                
+                this.currentStream = null;
+                this.facingMode = 'environment'; // 默认后置摄像头
+                this.photoCount = 0;
+                this.photos = [];
+                this.isGridVisible = false;
+                this.focusTimeout = null;
+                
+                this.initEventListeners();
+                this.startCamera();
+            }
+            
+            initEventListeners() {
+                // 拍照按钮
+                this.captureBtn.addEventListener('click', () => this.capturePhoto());
+                
+                // 切换摄像头
+                this.switchBtn.addEventListener('click', () => this.switchCamera());
+                
+                // 网格线切换
+                this.gridBtn.addEventListener('click', () => this.toggleGrid());
+                
+                // 点击对焦
+                this.videoElement.addEventListener('click', (e) => this.handleFocus(e));
+                
+                // 预览画廊
+                this.previewGallery.addEventListener('click', () => this.openGallery());
+                
+                // 防止上下文菜单
+                document.addEventListener('contextmenu', (e) => e.preventDefault());
+                
+                // 防止双击缩放
+                document.addEventListener('dblclick', (e) => e.preventDefault());
+                
+                // 页面卸载时停止相机
+                window.addEventListener('beforeunload', () => this.stopCamera());
+            }
+            
+            async startCamera() {
+                try {
+                    this.showStatus('正在启动相机...', 2000);
+                    this.log('🚀 启动相机预览...');
+                    
+                    // 检查浏览器支持
+                    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                        throw new Error('浏览器不支持访问媒体设备');
+                    }
+                    
+                    // 配置相机约束
+                    const constraints = {
+                        video: {
+                            facingMode: this.facingMode,
+                            width: { ideal: 1920, max: 1920 },
+                            height: { ideal: 1080, max: 1080 },
+                            frameRate: { ideal: 30, max: 60 }
+                        },
+                        audio: false
+                    };
+                    
+                    this.log(`📷 请求相机权限 (${this.facingMode === 'user' ? '前置' : '后置'})...`);
+                    
+                    // 获取媒体流
+                    this.currentStream = await navigator.mediaDevices.getUserMedia(constraints);
+                    
+                    // 设置视频源
+                    this.videoElement.srcObject = this.currentStream;
+                    
+                    // 等待视频加载
+                    await new Promise((resolve) => {
+                        this.videoElement.onloadedmetadata = resolve;
+                    });
+                    
+                    // 显示预览
+                    this.previewPlaceholder.classList.add('hidden');
+                    this.videoElement.classList.add('active');
+                    
+                    this.log('✅ 相机预览启动成功!');
+                    this.showStatus('相机预览已就绪', 1500);
+                    
+                    // 获取视频轨道信息
+                    const videoTrack = this.currentStream.getVideoTracks()[0];
+                    const settings = videoTrack.getSettings();
+                    this.log(`📊 预览设置: ${settings.width}x${settings.height}@${settings.frameRate}fps`);
+                    
+                } catch (error) {
+                    this.log(`❌ 启动相机失败: ${error.message}`);
+                    this.showStatus(`启动失败: ${error.message}`, 3000);
+                    this.previewPlaceholder.innerHTML = `
+                        <div class="placeholder-icon">❌</div>
+                        <div class="placeholder-text">相机启动失败</div>
+                        <div class="placeholder-subtitle">${error.message}</div>
+                    `;
+                }
+            }
+            
+            async capturePhoto() {
+                try {
+                    if (!this.currentStream) {
+                        throw new Error('相机未启动');
+                    }
+                    
+                    this.log('📸 拍照中...');
+                    
+                    // 显示拍照闪光效果
+                    this.showFlash();
+                    
+                    // 创建 canvas 元素
+                    const canvas = document.createElement('canvas');
+                    const context = canvas.getContext('2d');
+                    
+                    // 设置 canvas 尺寸
+                    canvas.width = this.videoElement.videoWidth;
+                    canvas.height = this.videoElement.videoHeight;
+                    
+                    // 绘制当前视频帧到 canvas
+                    context.drawImage(this.videoElement, 0, 0, canvas.width, canvas.height);
+                    
+                    // 转换为 base64 图片数据
+                    const imageData = canvas.toDataURL('image/jpeg', 0.9);
+                    
+                    // 保存照片
+                    this.photos.push({
+                        data: imageData,
+                        timestamp: new Date(),
+                        size: `${canvas.width}x${canvas.height}`
+                    });
+                    
+                    this.photoCount++;
+                    this.updatePhotoCounter();
+                    this.updateGallery();
+                    
+                    this.log(`✅ 拍照成功! 尺寸: ${canvas.width}x${canvas.height}`);
+                    this.showStatus('照片已保存', 1000);
+                    
+                } catch (error) {
+                    this.log(`❌ 拍照失败: ${error.message}`);
+                    this.showStatus(`拍照失败: ${error.message}`, 2000);
+                }
+            }
+            
+            async switchCamera() {
+                try {
+                    if (!this.currentStream) return;
+                    
+                    this.log('🔄 切换摄像头...');
+                    this.showStatus('正在切换摄像头...', 1500);
+                    
+                    // 切换前后置摄像头
+                    this.facingMode = this.facingMode === 'user' ? 'environment' : 'user';
+                    
+                    // 停止当前流
+                    this.currentStream.getTracks().forEach(track => track.stop());
+                    
+                    // 重新启动相机
+                    await this.startCamera();
+                    
+                } catch (error) {
+                    this.log(`❌ 切换摄像头失败: ${error.message}`);
+                    this.showStatus(`切换失败: ${error.message}`, 2000);
+                }
+            }
+            
+            toggleGrid() {
+                this.isGridVisible = !this.isGridVisible;
+                this.gridOverlay.classList.toggle('active', this.isGridVisible);
+                this.gridBtn.classList.toggle('active', this.isGridVisible);
+                
+                this.log(`${this.isGridVisible ? '✅' : '❌'} 网格线 ${this.isGridVisible ? '已开启' : '已关闭'}`);
+                this.showStatus(`网格线${this.isGridVisible ? '开启' : '关闭'}`, 800);
+            }
+            
+            handleFocus(event) {
+                const rect = this.videoElement.getBoundingClientRect();
+                const x = event.clientX - rect.left;
+                const y = event.clientY - rect.top;
+                
+                // 显示焦点环
+                this.focusRing.style.left = (x - 40) + 'px';
+                this.focusRing.style.top = (y - 40) + 'px';
+                this.focusRing.classList.add('active');
+                
+                // 清除之前的定时器
+                if (this.focusTimeout) {
+                    clearTimeout(this.focusTimeout);
+                }
+                
+                // 1秒后隐藏焦点环
+                this.focusTimeout = setTimeout(() => {
+                    this.focusRing.classList.remove('active');
+                }, 1000);
+                
+                this.log(`🎯 焦点设置: (${Math.round(x)}, ${Math.round(y)})`);
+            }
+            
+            showFlash() {
+                this.flashOverlay.classList.add('active');
+                setTimeout(() => {
+                    this.flashOverlay.classList.remove('active');
+                }, 100);
+            }
+            
+            updatePhotoCounter() {
+                this.photoCounter.textContent = `📸 ${this.photoCount}`;
+            }
+            
+            updateGallery() {
+                if (this.photos.length > 0) {
+                    const latestPhoto = this.photos[this.photos.length - 1];
+                    this.galleryImage.src = latestPhoto.data;
+                    this.galleryImage.style.display = 'block';
+                    this.galleryPlaceholder.style.display = 'none';
+                } else {
+                    this.galleryImage.style.display = 'none';
+                    this.galleryPlaceholder.style.display = 'flex';
+                }
+            }
+            
+            openGallery() {
+                if (this.photos.length === 0) {
+                    this.showStatus('暂无照片', 1000);
+                    return;
+                }
+                
+                this.log(`📁 打开照片画廊 (${this.photos.length} 张照片)`);
+                this.showStatus(`查看 ${this.photos.length} 张照片`, 1000);
+                
+                // 这里可以实现照片画廊功能
+                // 例如显示一个模态框展示所有照片
+            }
+            
+            stopCamera() {
+                try {
+                    if (this.currentStream) {
+                        this.currentStream.getTracks().forEach(track => track.stop());
+                        this.currentStream = null;
+                    }
+                    
+                    this.videoElement.srcObject = null;
+                    this.videoElement.classList.remove('active');
+                    this.previewPlaceholder.classList.remove('hidden');
+                    
+                    this.log('⏹️ 相机预览已停止');
+                } catch (error) {
+                    this.log(`❌ 停止相机失败: ${error.message}`);
+                }
+            }
+            
+            showStatus(message, duration = 2000) {
+                this.statusIndicator.textContent = message;
+                this.statusIndicator.classList.add('show');
+                
+                setTimeout(() => {
+                    this.statusIndicator.classList.remove('show');
+                }, duration);
+            }
+            
+            log(message) {
+                const timestamp = new Date().toLocaleTimeString('zh-CN');
+                console.log(`[${timestamp}] ${message}`);
+            }
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            const cameraPreview = new CameraPreview();
+            
+            // 暴露到全局作用域，便于调试
+            window.cameraPreview = cameraPreview;
+            
+            console.log('📷 相机实时预览页面已加载');
+            console.log('🎯 使用 window.cameraPreview 进行调试');
+        });
+    </script>
+</body>
+</html>
+
+

@@ -479,6 +479,15 @@
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:theme="@style/AppTheme" />
             
+        <!-- WebView 相机实时预览演示 -->
+        <activity
+            android:name=".webview.WebViewCameraPreviewActivity"
+            android:exported="false"
+            android:label="📱 WebView相机实时预览"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.AppCompat.NoActionBar" />
+            
         <!-- FileProvider 配置 -->
         <provider
             android:name="androidx.core.content.FileProvider"

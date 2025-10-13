@@ -417,6 +417,7 @@ public class CategorizedMainMenuActivity extends AppCompatActivity {
         webViewCategory.addActivity(new StartActivityBean("文件操作", "WebView 文件上传下载功能", com.seachal.seachaltest.webview.FileOperationActivity.class));
         webViewCategory.addActivity(new StartActivityBean("缓存管理", "WebView 缓存策略和离线访问", com.seachal.seachaltest.webview.CacheWebViewActivity.class));
         webViewCategory.addActivity(new StartActivityBean("📷 WebView 相机功能", "在 WebView 中调用设备相机进行拍照", com.seachal.seachaltest.webview.WebViewCameraActivity.class));
+        webViewCategory.addActivity(new StartActivityBean("📱 WebView 相机实时预览", "类似原生相机应用的持续预览和拍照选择功能", com.seachal.seachaltest.webview.WebViewCameraPreviewActivity.class));
         categories.add(webViewCategory);
 
         // 平板适配测试
