@@ -30,12 +30,14 @@
 - JS 回调：`window.AndroidCaptureClient.onOrientationChanged` 支持实时重力感应
 - 通过 `notifyPageState` 让前端主动声明场景，原生双保险兜底
 
-### 3. 示例页面 `camera_capture.html`
-- 使用 `navigator.mediaDevices.getUserMedia` 打开真实相机预览（取景框叠加）
-- 取景框支持重力感应动画（竖屏放大、横屏缩放）
-- 可启动/停止相机预览，支持进入/退出拍照模式
-- 扩展导航：从拍照页跳到“结果页”时自动触发解锁
-- 兼容 `deviceorientation` 事件，保证取景提示同步
+### 3. 示例页面升级
+- `camera_capture.html` 改造为三段式流程：
+  1. **介绍页**：展示拍照说明，未锁屏
+  2. **拍照页**：锁定竖屏、真实相机取景、重力感应取景框、拍照按钮
+  3. **结果页**：展示刚拍摄的照片，自动解锁，可重新拍摄或返回介绍
+- 新增按钮逻辑：`gotoCapturePage()`、`capturePhoto()`、`showResultPage()` 等
+- 拍照后通过 `canvas.toDataURL` 生成图片并在结果页显示
+- 前端 JS 调用 `enterCameraMode` / `exitCameraMode` / `notifyPageState` 保证原生状态同步
 
 ### 4. Manifest & 菜单
 - `AndroidManifest.xml` 新增 Activity 配置（`configChanges` 补充 `screenLayout|uiMode`）

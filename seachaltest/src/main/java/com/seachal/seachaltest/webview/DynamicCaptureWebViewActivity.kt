@@ -224,7 +224,15 @@ class DynamicCaptureWebViewActivity : AppCompatActivity() {
     private fun loadTargetUrl() {
         val targetUrl = intent.getStringExtra(EXTRA_URL)?.takeIf { it.isNotBlank() } ?: DEFAULT_URL
         Log.d(TAG, "Loading url: $targetUrl")
-        webView.loadUrl(targetUrl)
+        if (targetUrl == DEFAULT_URL) {
+            loadCapturePage()
+        } else {
+            webView.loadUrl(targetUrl)
+        }
+    }
+
+    private fun loadCapturePage() {
+        webView.loadUrl(DEFAULT_URL)
     }
 
     private fun evaluateUrlForOrientation(url: String) {

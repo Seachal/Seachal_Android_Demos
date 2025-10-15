@@ -5,15 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
     <title>动态拍照演示</title>
     <style>
-        :root {
-            color-scheme: light dark;
-        }
+        :root { color-scheme: light dark; }
         body {
             margin: 0;
             padding: 16px;
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             background: #f5f7fa;
-            color: #222;
+            color: #111827;
         }
         .container {
             max-width: 420px;
@@ -21,38 +19,47 @@
             background: #fff;
             border-radius: 14px;
             box-shadow: 0 12px 32px rgba(15, 18, 30, 0.12);
-            padding: 20px 20px 28px;
+            padding: 24px 24px 32px;
         }
-        .header {
-            text-align: center;
-            margin-bottom: 20px;
-        }
-        .title {
+        .section { display: none; }
+        .section.active { display: block; }
+        h1 {
             font-size: 22px;
             font-weight: 700;
+            margin: 0 0 12px;
             display: flex;
             align-items: center;
-            justify-content: center;
             gap: 8px;
         }
-        .subtitle {
-            font-size: 14px;
-            color: #6b7280;
-            margin-top: 4px;
+        p { line-height: 1.6; color: #4b5563; }
+        ul { color: #4b5563; padding-left: 20px; }
+        .btn-group { display: flex; gap: 12px; margin-top: 20px; }
+        .btn {
+            flex: 1;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
+        .btn-primary { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; }
+        .btn-secondary { background: #f3f4f6; color: #111827; }
+        .btn-success { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+        .btn:hover { transform: translateY(-1px); box-shadow: 0 10px 20px rgba(15,23,42,0.12); }
         .camera-container {
             position: relative;
             border-radius: 14px;
             overflow: hidden;
             background: #000;
             height: 320px;
+            margin-top: 16px;
         }
         video.camera-preview {
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
             object-fit: cover;
             opacity: 0;
             transition: opacity 0.4s ease;
@@ -65,13 +72,13 @@
             justify-content: center;
         }
         .camera-frame {
-            position: relative;
             width: 72%;
             height: 72%;
             border-radius: 20px;
             border: 3px solid rgba(255,255,255,0.95);
             box-shadow: 0 0 0 2000px rgba(0,0,0,0.45);
             transition: transform 0.3s ease;
+            position: relative;
         }
         .camera-frame::after {
             content: '';
@@ -82,236 +89,216 @@
         }
         .orientation-info {
             position: absolute;
-            top: 18px;
-            left: 18px;
+            top: 18px; left: 18px;
             padding: 6px 12px;
             background: rgba(0,0,0,0.5);
             border-radius: 999px;
             color: #fff;
             font-size: 13px;
-            letter-spacing: 0.5px;
         }
-        .camera-tips {
-            margin: 16px auto;
-            text-align: center;
-            font-size: 14px;
-            color: #4b5563;
-        }
-        .btn-group {
-            display: flex;
-            gap: 12px;
-            margin: 18px 0;
-        }
-        .btn {
-            flex: 1;
-            padding: 12px 16px;
-            border-radius: 12px;
-            border: none;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-        .btn-primary {
-            background: linear-gradient(135deg, #2563eb, #1d4ed8);
-            color: white;
-        }
-        .btn-secondary {
-            background: #f3f4f6;
-            color: #111827;
-        }
-        .btn-success {
-            background: linear-gradient(135deg, #10b981, #059669);
-            color: white;
-        }
-        .btn:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 10px 20px rgba(15, 23, 42, 0.12);
-        }
+        .caption { margin-top: 16px; color: #4b5563; font-size: 14px; text-align: center; }
         .status-info {
+            margin-top: 18px;
             background: #f9fafb;
             padding: 14px 18px;
             border-radius: 12px;
             border: 1px solid #e5e7eb;
         }
-        .status-item {
-            display: flex;
-            justify-content: space-between;
-            font-size: 14px;
-            margin-bottom: 6px;
+        .status-item { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px; }
+        .status-item:last-child { margin-bottom: 0; }
+        .status-label { color: #6b7280; }
+        .status-value { color: #111827; font-weight: 600; }
+        .result-image {
+            width: 100%;
+            border-radius: 12px;
+            margin: 16px 0;
+            box-shadow: 0 8px 24px rgba(15,23,42,0.12);
         }
-        .status-item:last-child {
-            margin-bottom: 0;
-        }
-        .status-label {
-            color: #6b7280;
-        }
-        .status-value {
-            color: #111827;
-            font-weight: 600;
-        }
-        .navigation {
-            margin-top: 24px;
-            text-align: center;
-            color: #2563eb;
-        }
-        .navigation a {
-            margin: 0 12px;
-            color: inherit;
-            text-decoration: none;
-            font-weight: 600;
-        }
-        .navigation a:hover {
-            text-decoration: underline;
-        }
+        .note { font-size: 13px; color: #6b7280; margin-top: 8px; }
     </style>
 </head>
 <body>
     <div class="container">
-        <div class="header">
-            <div class="title">📷 拍照功能演示</div>
-            <div class="subtitle">动态屏幕方向控制测试</div>
-        </div>
-
-        <div class="camera-container">
-            <video id="cameraPreview" class="camera-preview" playsinline muted></video>
-            <div class="camera-mask">
-                <div id="cameraFrame" class="camera-frame"></div>
-                <div id="orientationInfo" class="orientation-info">方向: 未知</div>
+        <!-- 网页 1：功能介绍 -->
+        <section id="sectionIntro" class="section active">
+            <h1>📕 拍照预览功能介绍</h1>
+            <p>欢迎使用动态屏幕方向控制拍照功能。整个流程包括以下三个阶段：</p>
+            <ul>
+                <li><strong>拍照说明（本页）</strong>：了解操作和注意事项</li>
+                <li><strong>拍照演示页</strong>：锁定竖屏并打开真实相机取景</li>
+                <li><strong>结果查看页</strong>：查看刚刚拍摄的照片，支持重新拍摄</li>
+            </ul>
+            <p class="note">提示：演示页面会调用设备相机和麦克风，请允许相关权限。</p>
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="gotoCapturePage()">开始体验</button>
             </div>
-        </div>
+        </section>
 
-        <div id="cameraTips" class="camera-tips">
-            📱 把手机平行于纸面拍照，题目放入框内识别更准确
-        </div>
+        <!-- 网页 2：拍照演示 -->
+        <section id="sectionCapture" class="section">
+            <h1>📷 拍照预览功能演示</h1>
+            <p>请将试题对准取景框，保持环境光线充足，确保题面清晰。</p>
+            <div class="camera-container">
+                <video id="cameraPreview" class="camera-preview" playsinline muted></video>
+                <div class="camera-mask">
+                    <div id="cameraFrame" class="camera-frame"></div>
+                    <div id="orientationInfo" class="orientation-info">方向: 未知</div>
+                </div>
+            </div>
+            <div id="cameraTips" class="caption">📱 拍照模式已激活：保持竖屏完成拍摄</div>
+            <div class="btn-group">
+                <button class="btn btn-success" onclick="capturePhoto()">📸 拍照</button>
+                <button class="btn btn-secondary" onclick="leaveCapturePage()">退出</button>
+            </div>
+            <div class="status-info">
+                <div class="status-item"><span class="status-label">屏幕方向状态</span><span id="orientationStatus" class="status-value">已锁定</span></div>
+                <div class="status-item"><span class="status-label">当前方向</span><span id="currentOrientation" class="status-value">竖屏</span></div>
+                <div class="status-item"><span class="status-label">锁定方向</span><span id="lockedOrientation" class="status-value">竖屏</span></div>
+            </div>
+        </section>
 
-        <div class="btn-group">
-            <button class="btn btn-primary" onclick="enterCameraMode()">🔒 进入拍照模式</button>
-            <button class="btn btn-secondary" onclick="exitCameraMode()">🔓 退出拍照模式</button>
-        </div>
-
-        <div class="btn-group">
-            <button class="btn btn-success" onclick="startCamera()">🎥 启动相机预览</button>
-            <button class="btn btn-secondary" onclick="stopCamera()">⏹️ 停止预览</button>
-        </div>
-
-        <div class="status-info">
-            <div class="status-item"><span class="status-label">屏幕方向状态</span><span id="orientationStatus" class="status-value">未锁定</span></div>
-            <div class="status-item"><span class="status-label">当前方向</span><span id="currentOrientation" class="status-value">检测中…</span></div>
-            <div class="status-item"><span class="status-label">锁定方向</span><span id="lockedOrientation" class="status-value">无</span></div>
-        </div>
-
-        <div class="navigation">
-            <a href="#" onclick="navigateTo('result')">📋 查看结果页</a>
-            <a href="#" onclick="navigateTo('default')">🏠 返回主页</a>
-        </div>
+        <!-- 网页 3：结果查看 -->
+        <section id="sectionResult" class="section">
+            <h1>📄 拍照结果查看</h1>
+            <p>以下为刚刚拍摄的照片，可用于结果校验或答题识别。</p>
+            <img id="resultImage" class="result-image" alt="拍摄结果" />
+            <p class="note">如需重新拍摄，请点击“重新拍摄”按钮，将返回拍照页并再次锁定竖屏。</p>
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="gotoCapturePage(true)">重新拍摄</button>
+                <button class="btn btn-secondary" onclick="gotoIntroPage()">返回介绍</button>
+            </div>
+        </section>
     </div>
 
     <script>
         const AndroidCaptureBridge = window.AndroidCaptureBridge || window.AndroidInterface || {};
         let mediaStream = null;
         let cameraMode = false;
-        let lastOrientation = 0;
+        let lastOrientation = 1;
+        let capturedDataUrl = '';
 
-        function checkBridge() {
-            return typeof AndroidCaptureBridge !== 'undefined';
+        const sectionIntro = document.getElementById('sectionIntro');
+        const sectionCapture = document.getElementById('sectionCapture');
+        const sectionResult = document.getElementById('sectionResult');
+        const cameraFrame = document.getElementById('cameraFrame');
+        const orientationInfo = document.getElementById('orientationInfo');
+        const resultImage = document.getElementById('resultImage');
+
+        function showSection(target) {
+            [sectionIntro, sectionCapture, sectionResult].forEach(section => {
+                section.classList.toggle('active', section === target);
+            });
         }
 
-        function enterCameraMode() {
-            if (!checkBridge()) {
-                alert('Android 接口不可用，请在 WebView 中运行');
-                return;
-            }
-            cameraMode = true;
-            AndroidCaptureBridge.enterCameraMode?.();
-            AndroidCaptureBridge.showToast?.('已进入拍照模式');
-            document.getElementById('cameraTips').innerText = '📸 拍照模式已激活：保持竖屏完成拍摄';
-            startCamera();
-            AndroidCaptureBridge.notifyPageState?.('camera');
-        }
-
-        function exitCameraMode() {
-            if (!checkBridge()) return;
+        function gotoIntroPage() {
+            stopCamera();
             cameraMode = false;
             AndroidCaptureBridge.exitCameraMode?.();
-            AndroidCaptureBridge.showToast?.('已退出拍照模式');
-            document.getElementById('cameraTips').innerText = '📱 可以自由旋转手机，继续浏览其他内容';
-            stopCamera();
             AndroidCaptureBridge.notifyPageState?.('default');
+            showSection(sectionIntro);
+        }
+
+        function gotoCapturePage(isRetry = false) {
+            showSection(sectionCapture);
+            cameraMode = true;
+            AndroidCaptureBridge.enterCameraMode?.();
+            AndroidCaptureBridge.notifyPageState?.('camera');
+            AndroidCaptureBridge.showToast?.(isRetry ? '请重新拍摄' : '已进入拍照模式');
+            startCamera();
+            updateStatus();
+        }
+
+        function leaveCapturePage() {
+            stopCamera();
+            cameraMode = false;
+            AndroidCaptureBridge.exitCameraMode?.();
+            AndroidCaptureBridge.notifyPageState?.('default');
+            showSection(sectionIntro);
+        }
+
+        function capturePhoto() {
+            const video = document.getElementById('cameraPreview');
+            if (!mediaStream || video.readyState < 2) {
+                alert('相机尚未准备好，请稍候再试');
+                return;
+            }
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                capturedDataUrl = canvas.toDataURL('image/jpeg', 0.9);
+                stopCamera();
+                AndroidCaptureBridge.exitCameraMode?.();
+                AndroidCaptureBridge.notifyPageState?.('result');
+                showResultPage();
+            } catch (err) {
+                console.error('拍照失败', err);
+                AndroidCaptureBridge.showToast?.('拍照失败，请重试');
+            }
+        }
+
+        function showResultPage() {
+            if (!capturedDataUrl) {
+                AndroidCaptureBridge.showToast?.('暂无拍摄结果');
+                return;
+            }
+            resultImage.src = capturedDataUrl;
+            showSection(sectionResult);
         }
 
         function startCamera() {
             if (mediaStream || !navigator.mediaDevices?.getUserMedia) {
                 return;
             }
-            navigator.mediaDevices.getUserMedia({
-                video: { facingMode: 'environment' },
-                audio: false
-            }).then(stream => {
-                mediaStream = stream;
-                const video = document.getElementById('cameraPreview');
-                video.srcObject = stream;
-                video.play();
-                video.style.opacity = 1;
-            }).catch(err => {
-                console.error('getUserMedia error:', err);
-                alert('无法打开相机：' + err.message);
-                AndroidCaptureBridge.log?.('getUserMedia error: ' + err.message);
-            });
+            navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false })
+                .then(stream => {
+                    mediaStream = stream;
+                    const video = document.getElementById('cameraPreview');
+                    video.srcObject = stream;
+                    video.play();
+                    video.style.opacity = 1;
+                })
+                .catch(err => {
+                    console.error('getUserMedia error', err);
+                    alert('无法打开相机：' + err.message);
+                    AndroidCaptureBridge.log?.('getUserMedia error: ' + err.message);
+                });
         }
 
         function stopCamera() {
-            if (!mediaStream) return;
-            mediaStream.getTracks().forEach(track => track.stop());
-            mediaStream = null;
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+                mediaStream = null;
+            }
             const video = document.getElementById('cameraPreview');
             video.pause();
             video.srcObject = null;
             video.style.opacity = 0;
         }
 
-        function navigateTo(state) {
-            if (!checkBridge()) return;
-            AndroidCaptureBridge.notifyPageState?.(state);
-            if (state === 'result') {
-                exitCameraMode();
-                setTimeout(() => {
-                    document.body.innerHTML = `
-                        <div style="padding: 32px; text-align: center;">
-                            <h2>📄 拍照完成</h2>
-                            <p>这里是拍照结果页示例。屏幕方向已经恢复自动切换。</p>
-                            <button onclick="window.location.reload()" style="margin-top: 24px; padding: 12px 20px; border-radius: 10px; border: none; background:#2563eb; color:#fff; font-size:16px;">返回拍照页</button>
-                        </div>`;
-                }, 300);
-            }
-        }
-
         function updateStatus() {
-            if (!checkBridge()) return;
-            const locked = AndroidCaptureBridge.isOrientationLocked?.() || false;
-            const orientation = AndroidCaptureBridge.getCurrentOrientation?.() || 0;
-            const lockedOrientation = AndroidCaptureBridge.getLockedOrientation?.() || 0;
-            const text = {0:'未指定',1:'竖屏',2:'横屏'};
+            const statusMap = { 0: '未知', 1: '竖屏', 2: '横屏' };
+            const locked = AndroidCaptureBridge.isOrientationLocked?.() ?? false;
+            const orientation = AndroidCaptureBridge.getCurrentOrientation?.() ?? 0;
+            const lockedOrientation = AndroidCaptureBridge.getLockedOrientation?.() ?? 0;
             document.getElementById('orientationStatus').innerText = locked ? '已锁定' : '未锁定';
-            document.getElementById('currentOrientation').innerText = text[orientation] || '未知';
-            document.getElementById('lockedOrientation').innerText = locked ? (text[lockedOrientation] || '未知') : '无';
+            document.getElementById('currentOrientation').innerText = statusMap[orientation] || '未知';
+            document.getElementById('lockedOrientation').innerText = locked ? (statusMap[lockedOrientation] || '未知') : '无';
         }
 
         window.AndroidCaptureClient = {
             onOrientationChanged(orientation, locked, lockedOrientation) {
-                lastOrientation = orientation;
+                lastOrientation = orientation || lastOrientation;
                 updateStatus();
-                const frame = document.getElementById('cameraFrame');
-                const info = document.getElementById('orientationInfo');
-                if (!frame || !info) return;
+                if (!cameraFrame || !orientationInfo) return;
                 if (orientation === 2) {
-                    frame.style.transform = 'translate(-50%, -50%) scale(0.8)';
-                    info.innerText = locked ? '方向: 横屏 (锁定)' : '方向: 横屏';
-                } else if (orientation === 1) {
-                    frame.style.transform = 'translate(-50%, -50%) scale(1)';
-                    info.innerText = locked ? '方向: 竖屏 (锁定)' : '方向: 竖屏';
+                    cameraFrame.style.transform = 'translate(-50%, -50%) scale(0.8)';
+                    orientationInfo.innerText = locked ? '方向: 横屏 (锁定)' : '方向: 横屏';
                 } else {
-                    info.innerText = '方向: 未知';
+                    cameraFrame.style.transform = 'translate(-50%, -50%) scale(1)';
+                    orientationInfo.innerText = locked ? '方向: 竖屏 (锁定)' : '方向: 竖屏';
                 }
             }
         };
@@ -323,7 +310,11 @@
             const orientation = portrait ? 1 : 2;
             if (orientation !== lastOrientation) {
                 lastOrientation = orientation;
-                window.AndroidCaptureClient.onOrientationChanged(orientation, AndroidCaptureBridge.isOrientationLocked?.() || false, AndroidCaptureBridge.getLockedOrientation?.() || 0);
+                window.AndroidCaptureClient.onOrientationChanged(
+                    orientation,
+                    AndroidCaptureBridge.isOrientationLocked?.() ?? false,
+                    AndroidCaptureBridge.getLockedOrientation?.() ?? 0
+                );
             }
         });
 
@@ -335,14 +326,13 @@
             }
         });
 
-        document.addEventListener('DOMContentLoaded', () => {
-            updateStatus();
-            AndroidCaptureBridge.log?.('camera_capture.html loaded');
-        });
-
         window.addEventListener('beforeunload', () => {
             stopCamera();
+            AndroidCaptureBridge.exitCameraMode?.();
         });
+
+        // 初始化显示介绍页
+        gotoIntroPage();
     </script>
 </body>
 </html>

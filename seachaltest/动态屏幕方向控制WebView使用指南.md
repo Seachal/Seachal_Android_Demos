@@ -46,39 +46,51 @@ flowchart TD
 
 ## 🚀 使用方法
 
-### 1. 菜单入口
-1. 启动应用
-2. 打开 `WebView 示例菜单`
-3. 点击 `🔄 动态屏幕方向控制浏览器`
+### 网页流程概览
+1. **介绍页**：`camera_capture.html` 首屏展示操作说明，不触发锁屏。
+2. **拍照页**：点击“开始体验/重新拍摄”进入，原生锁定竖屏、启动相机，取景框实时响应重力感应。
+3. **结果页**：拍照按钮完成后自动跳转，显示上一页面捕获的图片并自动解锁屏幕。用户可返回介绍页或重新拍摄。
 
-### 2. 通过 Intent 启动
-```kotlin
-val intent = Intent(this, DynamicCaptureWebViewActivity::class.java)
-intent.putExtra(DynamicCaptureWebViewActivity.EXTRA_URL, "https://your-camera-page")
-startActivity(intent)
-```
-
-### 3. 网页调用示例
+### 前端交互示意
 ```javascript
-const bridge = window.AndroidCaptureBridge;
-
-function enterCameraMode() {
-  bridge?.enterCameraMode?.();
-  bridge?.notifyPageState?.('camera');
+function gotoCapturePage() {
+  AndroidCaptureBridge.enterCameraMode?.(); // 原生锁竖屏
+  AndroidCaptureBridge.notifyPageState?.('camera');
 }
 
-function exitCameraMode() {
-  bridge?.exitCameraMode?.();
-  bridge?.notifyPageState?.('default');
+function capturePhoto() {
+  // 拍照并展示结果
+  AndroidCaptureBridge.exitCameraMode?.();
+  AndroidCaptureBridge.notifyPageState?.('result');
 }
-
-window.AndroidCaptureClient = {
-  onOrientationChanged(orientation, locked) {
-    console.log('Orientation:', orientation, 'locked:', locked);
-    // 根据 orientation 更新取景框样式
-  }
-};
 ```
+
+## 📱 拍照功能实现流程
+```mermaid
+sequenceDiagram
+    participant Intro as 介绍页
+    participant Capture as 拍照页
+    participant Native as 原生桥接
+    participant Result as 结果页
+
+    Intro->>Capture: 用户点击开始体验
+    Capture->>Native: enterCameraMode + notifyPageState('camera')
+    Native->>Capture: Activity 锁竖屏、开启相机
+    Capture->>Capture: 用户拍照
+    Capture->>Native: exitCameraMode + notifyPageState('result')
+    Native->>Result: 解锁屏幕，跳转展示照片
+    Result->>Capture: 重新拍摄
+    Result->>Intro: 返回介绍
+```
+
+## 🎨 前端示例页面要点
+- **介绍页 (`sectionIntro`)**：简单说明，调用 `gotoCapturePage()` 进入拍照页。
+- **拍照页 (`sectionCapture`)**：
+  - `enterCameraMode()` + `notifyPageState('camera')`
+  - `startCamera()` 打开 `getUserMedia`
+  - `capturePhoto()` 将视频帧绘制到 canvas 并跳转结果页
+  - `deviceorientation` + `AndroidCaptureClient.onOrientationChanged` 更新取景框
+- **结果页 (`sectionResult`)**：展示 `capturedDataUrl`，提供“重新拍摄/返回介绍”操作并通知原生解锁或重新锁定。
 
 ## 📱 前端重力感应与取景框
 
