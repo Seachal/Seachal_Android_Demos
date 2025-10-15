@@ -32,15 +32,9 @@ import java.util.Locale
 /**
  * 动态拍照 WebView 容器 Activity
  *
- * 功能特点：
- * 1. 默认支持横竖屏切换
- * 2. 当网页进入拍照页时锁定竖屏，离开后解锁
- * 3. 通过 JavaScript 接口与网页协同控制屏幕方向
- * 4. 支持真实相机取景（基于 WebRTC getUserMedia）
- * 5. 将原生屏幕方向变化回调给网页，实现重力感应 UI
- *
- * @author Seachal
- * @since 2025-01-27
+ * - 默认允许横竖屏自动切换
+ * - 拍照页会强制锁竖屏，离开后恢复
+ * - 与前端通过 JS Bridge 协同，真实相机取景 + 重力感应
  */
 class DynamicCaptureWebViewActivity : AppCompatActivity() {
 
@@ -50,19 +44,20 @@ class DynamicCaptureWebViewActivity : AppCompatActivity() {
         /** Intent 传入的目标 URL */
         const val EXTRA_URL = "extra_url"
 
-        /** 拍照页 URL 关键字（用于兜底判断） */
+        /** 拍照页 URL 关键字（用于兜底判断，防止前端漏调用） */
         const val EXTRA_CAMERA_KEYWORDS = "extra_camera_keywords"
 
-        /** 默认加载的本地演示页面 */
+        /** 默认加载的演示页面：包含介绍/拍照/结果三个状态 */
         private const val DEFAULT_URL = "file:///android_asset/camera_capture.html"
 
-        /** WebView JS 接口名称 */
+        /** JS Bridge 名称：H5 通过 window.AndroidCaptureBridge 访问原生接口 */
         private const val JS_BRIDGE_NAME = "AndroidCaptureBridge"
 
         /** 运行时权限请求码 */
         private const val PERMISSION_REQUEST_CODE = 0xCA01
     }
 
+    /** 拍照所需权限集合 */
     private val requiredPermissions = arrayOf(
         Manifest.permission.CAMERA,
         Manifest.permission.RECORD_AUDIO,
@@ -72,13 +67,21 @@ class DynamicCaptureWebViewActivity : AppCompatActivity() {
     private lateinit var webView: WebView
     private lateinit var progressBar: ProgressBar
 
+    /** WebRTC 权限请求暂存（等待系统权限通过后再授权给 WebView） */
     private var pendingPermissionRequest: PermissionRequest? = null
+    /** 标记当前是否处于拍照模式 */
     private var cameraModeActive = false
+    /** 记录当前是否锁定屏幕方向 */
     private var isOrientationLocked = false
+    /** 当前锁定的方向 */
     private var currentLockedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
 
+    /** 拍照页 URL 关键字列表，用于兜底判定 */
     private lateinit var cameraUrlKeywords: List<String>
 
+    /**
+     * 生命周期入口：初始化关键字段、配置 WebView、检查权限并加载目标页面。
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_dynamic_capture_webview)
@@ -96,6 +99,10 @@ class DynamicCaptureWebViewActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 根据 Intent 传入的关键字构造拍照页识别列表。
+     * 如果没有传入，使用默认关键字集合。
+     */
     private fun buildCameraKeywords(): List<String> {
         val fromIntent = intent.getStringExtra(EXTRA_CAMERA_KEYWORDS)
         return if (!fromIntent.isNullOrBlank()) {
@@ -107,6 +114,9 @@ class DynamicCaptureWebViewActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 配置标题栏：显示返回按钮和标题文本。
+     */
     private fun setupActionBar() {
         supportActionBar?.apply {
             title = "动态屏幕方向控制浏览器"
@@ -115,16 +125,24 @@ class DynamicCaptureWebViewActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 绑定布局中的 WebView 与 ProgressBar 控件。
+     */
     private fun initViews() {
         webView = findViewById(R.id.webview_dynamic_capture)
         progressBar = findViewById(R.id.progress_bar_dynamic_capture)
     }
 
+    /**
+     * 配置 WebView：开启调试、启用 JS/DOM、放开文件访问、配置 WebViewClient 和 WebChromeClient。
+     * 注意：调试开关仅建议在开发环境使用。
+     */
     @SuppressLint("SetJavaScriptEnabled")
     private fun setupWebView() {
         WebView.setWebContentsDebuggingEnabled(true)
 
         webView.settings.apply {
+            // 基础能力
             javaScriptEnabled = true
             domStorageEnabled = true
             databaseEnabled = true
@@ -132,7 +150,11 @@ class DynamicCaptureWebViewActivity : AppCompatActivity() {
             allowContentAccess = true
             allowFileAccessFromFileURLs = true
             allowUniversalAccessFromFileURLs = true
+
+            // 拍照/取景需要的能力
             mediaPlaybackRequiresUserGesture = false
+
+            // 视觉呈现
             useWideViewPort = true
             loadWithOverviewMode = true
             userAgentString = "$userAgentString DynamicCaptureWebView/1.0"
@@ -141,10 +163,13 @@ class DynamicCaptureWebViewActivity : AppCompatActivity() {
             cacheMode = WebSettings.LOAD_DEFAULT
         }
 
+        // 注册 JS Bridge，供 H5 调用原生能力
         webView.addJavascriptInterface(CaptureJsBridge(), JS_BRIDGE_NAME)
 
+        // 监听页面生命周期，适配锁屏逻辑和进度条展示
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+                // 全部在 WebView 内部加载
                 return false
             }
 
@@ -171,6 +196,7 @@ class DynamicCaptureWebViewActivity : AppCompatActivity() {
             }
         }
 
+        // WebChromeClient：处理加载进度、Console 日志、WebRTC 权限申请
         webView.webChromeClient = object : WebChromeClient() {
             override fun onProgressChanged(view: WebView?, newProgress: Int) {
                 progressBar.progress = newProgress
@@ -221,6 +247,9 @@ class DynamicCaptureWebViewActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 根据 Intent 传入的 URL 加载目标页面；若为空则加载默认演示页。
+     */
     private fun loadTargetUrl() {
         val targetUrl = intent.getStringExtra(EXTRA_URL)?.takeIf { it.isNotBlank() } ?: DEFAULT_URL
         Log.d(TAG, "Loading url: $targetUrl")
@@ -231,10 +260,16 @@ class DynamicCaptureWebViewActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 显式加载默认演示页面（介绍 → 拍照 → 结果）。
+     */
     private fun loadCapturePage() {
         webView.loadUrl(DEFAULT_URL)
     }
 
+    /**
+     * 根据当前 URL 判断是否进入拍照页，作为锁屏兜底逻辑。
+     */
     private fun evaluateUrlForOrientation(url: String) {
         val normalized = url.toLowerCase(Locale.ROOT)
         val hit = cameraUrlKeywords.any { normalized.contains(it) }
@@ -247,12 +282,18 @@ class DynamicCaptureWebViewActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 检查系统相机/麦克风权限是否已经授予。
+     */
     private fun checkPermissions(): Boolean {
         return requiredPermissions.all { permission ->
             ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
         }
     }
 
+    /**
+     * 请求相机/麦克风权限，如需展示解释弹窗则先给予说明。
+     */
     private fun requestPermissions() {
         val shouldShowRationale = requiredPermissions.any { ActivityCompat.shouldShowRequestPermissionRationale(this, it) }
         if (shouldShowRationale) {
@@ -271,6 +312,9 @@ class DynamicCaptureWebViewActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 授权结果回调：全部通过则加载目标页面，并向 WebView 授权 WebRTC；否则提示用户。
+     */
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
 
@@ -288,6 +332,9 @@ class DynamicCaptureWebViewActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 锁定屏幕方向，记录状态并通知前端。
+     */
     private fun lockOrientation(orientation: Int, reason: String = "") {
         if (isOrientationLocked && currentLockedOrientation == orientation) {
             return
@@ -299,6 +346,9 @@ class DynamicCaptureWebViewActivity : AppCompatActivity() {
         dispatchOrientationToWeb()
     }
 
+    /**
+     * 解锁屏幕方向，恢复自动旋转能力。
+     */
     private fun unlockOrientation(reason: String = "") {
         if (!isOrientationLocked) return
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
@@ -308,12 +358,14 @@ class DynamicCaptureWebViewActivity : AppCompatActivity() {
         dispatchOrientationToWeb()
     }
 
+    /** 将方向常量转换成可读字符串，仅用于日志。 */
     private fun orientationName(orientation: Int): String = when (orientation) {
         ActivityInfo.SCREEN_ORIENTATION_PORTRAIT -> "PORTRAIT"
         ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE -> "LANDSCAPE"
         else -> "UNSPECIFIED"
     }
 
+    /** 获取当前屏幕方向（1=竖屏，2=横屏，0=未知）。 */
     private fun getCurrentOrientation(): Int {
         return when (resources.configuration.orientation) {
             Configuration.ORIENTATION_PORTRAIT -> 1
@@ -322,6 +374,10 @@ class DynamicCaptureWebViewActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 向前端发送方向变化事件。
+     * 如果前端实现了新版本接口 (AndroidCaptureClient)，优先调用；否则回退到旧回调。
+     */
     private fun dispatchOrientationToWeb() {
         if (!::webView.isInitialized) return
         val orientation = getCurrentOrientation()
@@ -347,11 +403,15 @@ class DynamicCaptureWebViewActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 系统方向变化时同步通知前端。
+     */
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         dispatchOrientationToWeb()
     }
 
+    /** ActionBar 返回键事件，与物理返回键保持一致。 */
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
             android.R.id.home -> {
@@ -362,6 +422,9 @@ class DynamicCaptureWebViewActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 物理返回键处理：优先网页后退，若栈为空则先解除锁屏再退出 Activity。
+     */
     override fun onBackPressed() {
         if (webView.canGoBack()) {
             webView.goBack()
@@ -373,6 +436,9 @@ class DynamicCaptureWebViewActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 清理 WebView、撤销权限、解除锁屏，避免内存泄漏和状态残留。
+     */
     override fun onDestroy() {
         super.onDestroy()
         pendingPermissionRequest?.deny()
@@ -400,6 +466,7 @@ class DynamicCaptureWebViewActivity : AppCompatActivity() {
      */
     inner class CaptureJsBridge {
 
+        /** 进入拍照模式：锁竖屏 + 更新 UI 提示 */
         @JavascriptInterface
         fun enterCameraMode() {
             runOnUiThread {
@@ -409,6 +476,7 @@ class DynamicCaptureWebViewActivity : AppCompatActivity() {
             }
         }
 
+        /** 退出拍照模式：解锁屏幕并提示用户 */
         @JavascriptInterface
         fun exitCameraMode() {
             runOnUiThread {
@@ -418,6 +486,7 @@ class DynamicCaptureWebViewActivity : AppCompatActivity() {
             }
         }
 
+        /** 告知原生当前页面状态，作为锁屏/解锁兜底 */
         @JavascriptInterface
         fun notifyPageState(state: String?) {
             val pageState = state?.toLowerCase(Locale.ROOT) ?: return
@@ -435,12 +504,15 @@ class DynamicCaptureWebViewActivity : AppCompatActivity() {
             }
         }
 
+        /** 获取当前屏幕方向 */
         @JavascriptInterface
         fun getCurrentOrientation(): Int = this@DynamicCaptureWebViewActivity.getCurrentOrientation()
 
+        /** 查询是否锁屏 */
         @JavascriptInterface
         fun isOrientationLocked(): Boolean = isOrientationLocked
 
+        /** 获取锁定方向 */
         @JavascriptInterface
         fun getLockedOrientation(): Int = when (currentLockedOrientation) {
             ActivityInfo.SCREEN_ORIENTATION_PORTRAIT -> 1
@@ -448,11 +520,13 @@ class DynamicCaptureWebViewActivity : AppCompatActivity() {
             else -> 0
         }
 
+        /** 输出调试日志 */
         @JavascriptInterface
         fun log(message: String?) {
             Log.d(TAG, "WebLog: ${message.orEmpty()}")
         }
 
+        /** 显示原生 Toast */
         @JavascriptInterface
         fun showToast(message: String?) {
             runOnUiThread {
