@@ -488,6 +488,15 @@
             android:screenOrientation="portrait"
             android:theme="@style/Theme.AppCompat.NoActionBar" />
             
+        <!-- 动态屏幕方向控制的 WebView 容器 Activity -->
+        <activity
+            android:name=".webview.DynamicOrientationWebViewActivity"
+            android:exported="false"
+            android:label="🔄 动态屏幕方向控制浏览器"
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|uiMode"
+            android:screenOrientation="unspecified"
+            android:theme="@style/AppTheme" />
+            
         <!-- FileProvider 配置 -->
         <provider
             android:name="androidx.core.content.FileProvider"

@@ -178,6 +178,13 @@ class WebViewMenuActivity : AppCompatActivity() {
                 "类似原生相机应用的持续预览功能，实现拍照前的内容选择",
                 WebViewCameraPreviewActivity::class.java
             ))
+            
+            // 动态屏幕方向控制 WebView 演示
+            add(StartActivityBean(
+                "🔄 动态屏幕方向控制浏览器",
+                "支持网页动态控制屏幕方向：拍照时锁定竖屏，其他时候支持横竖屏切换",
+                DynamicOrientationWebViewActivity::class.java
+            ))
         }
     }
     
