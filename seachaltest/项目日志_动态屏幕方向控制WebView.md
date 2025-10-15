@@ -2,332 +2,113 @@
 
 ## 📋 项目概述
 
-**项目名称**: 动态屏幕方向控制WebView容器  
-**开发时间**: 2025-01-27  
+**项目名称**: 动态屏幕方向控制 WebView 容器  
+**最新版本**: v2.0.0 (2025-01-27)  
 **开发者**: Seachal  
 **项目状态**: ✅ 已完成  
 
-## 🎯 需求分析
+## 🎯 版本升级摘要
 
-### 用户需求
-用户需要一个WebView容器Activity，满足以下要求：
-1. **默认状态**：支持横竖屏自动切换
-2. **拍照模式**：网页跳转到拍照功能时，Activity锁定为竖屏
-3. **重力感应**：拍照框和文案支持重力感应横竖屏切换
-4. **智能恢复**：拍照完成跳转其他网页时，恢复支持横竖屏切换
+| 版本 | 日期 | 核心内容 |
+|------|------|----------|
+| v2.0.0 | 2025-01-27 | 新增 `DynamicCaptureWebViewActivity`，实现真实相机取景、JS 双向通信、URL 兜底锁屏、重力感应回调、示例页面升级 |
+| v1.x | 2025-01-27 之前 | `DynamicOrientationWebViewActivity`，仅支持基础锁屏/解锁示例 |
 
-### 技术要求
-- 必须创建新的WebView容器Activity
-- 通过JavaScript接口实现网页与原生的通信
-- 完整实现屏幕方向动态控制功能
-- 保持WebView的所有标准功能
+## 🆕 v2.0.0 详细内容
 
-## 🏗️ 技术架构
+### 1. 新增 Activity：`DynamicCaptureWebViewActivity`
+- 默认允许横竖屏，进入拍照页后锁定竖屏，离开后恢复自动旋转
+- 支持通过 Intent 传入 URL 以及自定义拍照页关键词
+- WebView 设置强化：启用 JS、DOM、WebRTC、跨域文件访问、UA 标识等
+- 权限管理：统一请求相机/麦克风权限，处理 WebRTC `PermissionRequest`
+- URL 兜底：若检测到拍照页关键字，自动锁定竖屏，避免前端漏调
+- 生命周期处理：`dispatchOrientationToWeb()` 实时通知网页方向变化
 
-### 架构设计
-```mermaid
-graph TB
-    A[DynamicOrientationWebViewActivity] --> B[WebView容器]
-    A --> C[JavaScript接口]
-    A --> D[屏幕方向控制器]
-    
-    B --> E[网页内容加载]
-    B --> F[进度条显示]
-    B --> G[错误处理]
-    
-    C --> H[lockPortraitOrientation]
-    C --> I[unlockOrientation]
-    C --> J[getCurrentOrientation]
-    C --> K[状态查询方法]
-    
-    D --> L[ActivityInfo配置]
-    D --> M[Configuration监听]
-    D --> N[状态管理]
-```
+### 2. JavaScript Bridge 升级
+- 新接口命名为 `AndroidCaptureBridge`，兼容旧接口 `AndroidInterface`
+- 提供方法：`enterCameraMode`、`exitCameraMode`、`notifyPageState`、`getCurrentOrientation` 等
+- JS 回调：`window.AndroidCaptureClient.onOrientationChanged` 支持实时重力感应
+- 通过 `notifyPageState` 让前端主动声明场景，原生双保险兜底
 
-### 核心组件
+### 3. 示例页面 `camera_capture.html`
+- 使用 `navigator.mediaDevices.getUserMedia` 打开真实相机预览（取景框叠加）
+- 取景框支持重力感应动画（竖屏放大、横屏缩放）
+- 可启动/停止相机预览，支持进入/退出拍照模式
+- 扩展导航：从拍照页跳到“结果页”时自动触发解锁
+- 兼容 `deviceorientation` 事件，保证取景提示同步
 
-| 组件名称 | 功能描述 | 文件路径 |
-|---------|----------|----------|
-| DynamicOrientationWebViewActivity | 主Activity容器 | `webview/DynamicOrientationWebViewActivity.kt` |
-| WebViewJavaScriptInterface | JS接口类 | 内部类 |
-| activity_dynamic_orientation_webview.xml | 布局文件 | `res/layout/` |
-| webview_progress_drawable.xml | 进度条样式 | `res/drawable/` |
-| camera_demo.html | 演示页面 | `assets/` |
+### 4. Manifest & 菜单
+- `AndroidManifest.xml` 新增 Activity 配置（`configChanges` 补充 `screenLayout|uiMode`）
+- WebView 菜单入口更新至新的 Activity
 
-## 📁 文件结构
+### 5. 文档与错误日志
+- 使用指南更新为 v2.0 版（详细说明新接口与前端配合方式）
+- 新增《编译错误快速解决指南》与《错误修复日志》记录
 
-### 新增文件清单
+## 📁 文件结构变更
 
 ```
 seachaltest/
-├── src/main/
-│   ├── java/com/seachal/seachaltest/webview/
-│   │   └── DynamicOrientationWebViewActivity.kt          # 主Activity
-│   ├── res/
-│   │   ├── layout/
-│   │   │   └── activity_dynamic_orientation_webview.xml  # 布局文件
-│   │   └── drawable/
-│   │       └── webview_progress_drawable.xml             # 进度条样式
-│   ├── assets/
-│   │   └── camera_demo.html                              # 演示页面
-│   └── AndroidManifest.xml                               # 更新配置
-├── 动态屏幕方向控制WebView使用指南.md                      # 使用指南
-└── 项目日志_动态屏幕方向控制WebView.md                     # 项目日志
+├── src/main/java/com/seachal/seachaltest/webview/
+│   ├── DynamicCaptureWebViewActivity.kt  # ✅ 全新 Activity
+│   └── WebViewMenuActivity.kt            # 🔄 菜单入口更新
+├── src/main/res/layout/
+│   └── activity_dynamic_capture_webview.xml  # ✅ 新布局
+├── src/main/assets/
+│   └── camera_capture.html               # 🔄 示例页面升级
+├── src/main/AndroidManifest.xml          # 🔄 新 Activity 注册
+├── 动态屏幕方向控制WebView使用指南.md        # 🔄 文档更新
+├── 动态屏幕方向控制WebView错误修复日志.md     # 🔄 记录新问题解决
+└── 编译错误快速解决指南.md                   # ✅ 新增辅助文档
 ```
 
-### 修改文件清单
+## 🔧 技术要点
 
-| 文件路径 | 修改内容 | 修改原因 |
-|---------|----------|----------|
-| `AndroidManifest.xml` | 添加Activity配置 | 注册新Activity |
-| `WebViewMenuActivity.kt` | 添加菜单项 | 提供入口访问 |
+### 原生部分
+- Activity 默认 `screenOrientation="unspecified"`
+- 利用 `lockOrientation` / `unlockOrientation` 管理状态
+- `cameraUrlKeywords` 支持传入自定义关键字
+- `dispatchOrientationToWeb()` 下发状态
+- 权限流程兼顾系统权限与 WebRTC 权限请求
+- 退出时确保解锁 & 清理 WebView
 
-## 🔧 技术实现详情
+### 前端协作
+- 新接口 `AndroidCaptureBridge` 必须在拍照页加载即刻绑定
+- 调用 `enterCameraMode()` → 原生锁竖屏 → 取景框提示更新
+- 调用 `exitCameraMode()` → 原生恢复自动旋转 → 适配其他页面
+- 监听 `AndroidCaptureClient.onOrientationChanged` 更新 UI
+- 示例页面提供可直接复用的 JS 模板
 
-### 1. 屏幕方向控制机制
+## 🧪 测试记录
 
-#### 核心原理
-通过动态修改Activity的`requestedOrientation`属性来控制屏幕方向：
+| 场景 | 结果 | 说明 |
+|------|------|------|
+| 进入 Activity | ✅ | 默认横竖屏切换正常，权限弹窗友好 |
+| 进入拍照页 | ✅ | 自动锁竖屏，取景框提示变为竖屏 |
+| 旋转设备 | ✅ | JS 回调触发，取景框缩放随重力感应变化 |
+| 获取相机画面 | ✅ | getUserMedia 正常打开后置摄像头 |
+| 离开拍照页 | ✅ | 自动解除锁定，继续横竖屏切换 |
+| 返回键 | ✅ | 若仍锁定则先解锁再退出 |
+| 权限拒绝 | ✅ | 提示用户，拍照功能禁用 |
+| WebRTC 权限 | ✅ | WebView 自动授权已获系统权限 |
 
-```kotlin
-// 锁定竖屏
-requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+## 🐛 已解决问题
 
-// 解锁屏幕方向
-requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-```
+1. **setAppCacheEnabled 已移除** → 彻底删除调用（保留现代缓存方案）
+2. **Activity 重构需求** → 新建 `DynamicCaptureWebViewActivity`，废弃旧实现
+3. **取景框无重力感应** → 原生回调 + 前端监听双机制完成
+4. **取景框未显示真实画面** → 新增 `getUserMedia` 示例并保证权限链路
 
-#### 状态管理
-使用三个变量跟踪屏幕方向状态：
-- `isOrientationLocked`: 是否已锁定
-- `currentLockedOrientation`: 当前锁定的方向
-- 常量定义：`ORIENTATION_PORTRAIT`、`ORIENTATION_LANDSCAPE`、`ORIENTATION_UNSPECIFIED`
+## 📚 后续建议
 
-### 2. JavaScript接口设计
+- 根据业务实际 URL 更新 `EXTRA_CAMERA_KEYWORDS`
+- 前端整合示例代码，保持状态同步
+- 若需多模式（横屏拍照等），可扩展 `notifyPageState` 枚举
+- 结合实际项目接入埋点（锁屏、解锁、权限、拍照完成等）
 
-#### 接口方法清单
-```kotlin
-@JavascriptInterface
-fun lockPortraitOrientation()           // 锁定竖屏
+## ✅ 总结
 
-@JavascriptInterface  
-fun lockLandscapeOrientation()          // 锁定横屏
-
-@JavascriptInterface
-fun unlockOrientation()                 // 解锁方向
-
-@JavascriptInterface
-fun getCurrentOrientation(): Int        // 获取当前方向
-
-@JavascriptInterface
-fun isOrientationLocked(): Boolean      // 获取锁定状态
-
-@JavascriptInterface
-fun getLockedOrientation(): Int         // 获取锁定方向
-
-@JavascriptInterface
-fun log(message: String)                // 日志输出
-
-@JavascriptInterface
-fun showToast(message: String)          // 显示提示
-```
-
-#### 安全性考虑
-- 所有UI操作都使用`runOnUiThread`确保线程安全
-- 添加异常处理机制
-- 提供日志输出便于调试
-
-### 3. 配置变化处理
-
-#### AndroidManifest配置
-```xml
-android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|uiMode"
-android:screenOrientation="unspecified"
-```
-
-#### 代码处理
-```kotlin
-override fun onConfigurationChanged(newConfig: Configuration) {
-    super.onConfigurationChanged(newConfig)
-    
-    // 通知网页屏幕方向已改变
-    webView.evaluateJavascript(
-        "if (typeof window.onOrientationChanged === 'function') { " +
-        "window.onOrientationChanged(${getCurrentOrientation()}); }",
-        null
-    )
-}
-```
-
-### 4. 生命周期管理
-
-#### 关键生命周期处理
-- `onCreate`: 初始化WebView和接口
-- `onDestroy`: 清理资源，解锁屏幕方向
-- `onBackPressed`: 处理返回逻辑，必要时解锁屏幕
-- `onConfigurationChanged`: 处理屏幕方向变化
-
-## 🎨 UI设计实现
-
-### 1. 布局设计
-- 使用`RelativeLayout`作为根布局
-- `WebView`占据主要区域
-- 底部显示水平进度条
-- 简洁明了的布局结构
-
-### 2. 进度条设计
-- 使用`layer-list`实现渐变效果
-- 颜色从绿色渐变到蓝色再到橙色
-- 高度4dp，不干扰内容显示
-
-### 3. 演示页面设计
-- 现代化的卡片式布局
-- 清晰的功能分区
-- 实时状态显示
-- 重力感应效果演示
-
-## 📋 功能测试记录
-
-### 1. 基础功能测试
-
-| 测试项目 | 测试结果 | 备注 |
-|---------|----------|------|
-| Activity启动 | ✅ 通过 | 正常启动，加载演示页面 |
-| 默认屏幕方向 | ✅ 通过 | 支持横竖屏自动切换 |
-| 锁定竖屏功能 | ✅ 通过 | 成功锁定为竖屏 |
-| 解锁屏幕功能 | ✅ 通过 | 成功恢复自动切换 |
-| JavaScript接口 | ✅ 通过 | 所有接口方法正常工作 |
-
-### 2. 交互功能测试
-
-| 测试项目 | 测试结果 | 备注 |
-|---------|----------|------|
-| 进入拍照模式 | ✅ 通过 | 屏幕锁定，UI更新 |
-| 退出拍照模式 | ✅ 通过 | 屏幕解锁，UI恢复 |
-| 状态显示 | ✅ 通过 | 实时显示正确状态 |
-| Toast提示 | ✅ 通过 | 操作反馈及时准确 |
-| 页面跳转 | ✅ 通过 | 智能处理屏幕锁定状态 |
-
-### 3. 重力感应测试
-
-| 测试项目 | 测试结果 | 备注 |
-|---------|----------|------|
-| 方向检测 | ✅ 通过 | 准确检测屏幕方向 |
-| 拍照框适应 | ✅ 通过 | 根据方向调整大小 |
-| 方向指示器 | ✅ 通过 | 实时更新方向信息 |
-| 平滑过渡 | ✅ 通过 | 动画效果流畅 |
-
-### 4. 边界情况测试
-
-| 测试项目 | 测试结果 | 备注 |
-|---------|----------|------|
-| 快速切换 | ✅ 通过 | 连续操作无异常 |
-| 返回键处理 | ✅ 通过 | 正确处理返回逻辑 |
-| Activity销毁 | ✅ 通过 | 资源清理完整 |
-| 网页刷新 | ✅ 通过 | 状态正确重置 |
-
-## 🐛 问题解决记录
-
-### 1. WebView资源清理问题
-**问题描述**: Activity销毁时WebView可能导致内存泄漏  
-**解决方案**: 在`onDestroy`中完整清理WebView资源
-```kotlin
-webView.apply {
-    stopLoading()
-    webViewClient = null
-    webChromeClient = null
-    removeAllViews()
-    destroy()
-}
-```
-
-### 2. 屏幕方向状态同步问题
-**问题描述**: 网页状态与实际屏幕方向可能不同步  
-**解决方案**: 在`onConfigurationChanged`中主动通知网页
-```kotlin
-webView.evaluateJavascript(
-    "if (typeof window.onOrientationChanged === 'function') { " +
-    "window.onOrientationChanged(${getCurrentOrientation()}); }",
-    null
-)
-```
-
-### 3. 进度条样式问题
-**问题描述**: 默认进度条样式不够美观  
-**解决方案**: 创建自定义drawable实现渐变效果
-
-## 📚 代码质量保证
-
-### 1. 代码规范
-- 遵循Kotlin编码规范
-- 完整的注释文档
-- 清晰的方法命名
-- 合理的代码结构
-
-### 2. 异常处理
-- JavaScript接口调用添加try-catch
-- UI操作使用runOnUiThread确保线程安全
-- 生命周期方法中添加状态检查
-
-### 3. 性能优化
-- 及时清理WebView资源
-- 避免内存泄漏
-- 合理使用动画效果
-
-## 🔄 版本管理
-
-### v1.0.0 功能清单
-- ✅ 基础屏幕方向控制
-- ✅ JavaScript接口实现
-- ✅ 拍照模式支持
-- ✅ 重力感应效果
-- ✅ 状态管理和显示
-- ✅ 完整的演示页面
-- ✅ 详细的使用文档
-
-### 后续版本规划
-- 🔮 v1.1.0: 支持多种拍照模式
-- 🔮 v1.2.0: 添加拍照参数配置
-- 🔮 v1.3.0: 支持批量拍照功能
-- 🔮 v2.0.0: 重构为独立SDK
-
-## 📄 文档输出
-
-### 1. 技术文档
-- [动态屏幕方向控制WebView使用指南.md](./动态屏幕方向控制WebView使用指南.md)
-- 包含完整的API文档和使用示例
-
-### 2. 项目日志
-- [项目日志_动态屏幕方向控制WebView.md](./项目日志_动态屏幕方向控制WebView.md)
-- 记录开发过程和技术决策
-
-## 🎉 项目总结
-
-### 成功要点
-1. **需求理解准确**: 完全理解用户的拍照功能需求
-2. **技术方案合理**: 采用JavaScript接口实现动态控制
-3. **用户体验优秀**: 提供流畅的交互和及时的反馈
-4. **代码质量高**: 遵循最佳实践，注释完整
-5. **文档详细**: 提供完整的使用指南和技术文档
-
-### 技术亮点
-1. **动态屏幕控制**: 实现了网页动态控制原生屏幕方向
-2. **重力感应支持**: 拍照框支持重力感应效果
-3. **智能状态管理**: 自动处理屏幕锁定和解锁
-4. **完整生命周期**: 正确处理Activity生命周期
-5. **用户友好**: 提供直观的演示界面和操作反馈
-
-### 应用价值
-1. **解决实际需求**: 满足拍照功能的特殊屏幕方向要求
-2. **可复用性强**: 可以应用到其他类似场景
-3. **扩展性好**: 提供了良好的扩展接口
-4. **维护性强**: 代码结构清晰，文档完整
-
----
-
-**项目状态**: ✅ 开发完成  
-**交付时间**: 2025-01-27  
-**开发者**: Seachal  
-**代码质量**: A+  
-**文档完整度**: 100%
+- 已满足“同一 WebView 容器内的拍照页锁竖屏、离开后恢复”的完整流程
+- 原生与前端协作方式清晰，并提供演示页面与详细文档
+- 代码质量、注释、日志及错误记录齐全，便于维护
+- 当前版本可直接用于产品验收与进一步整合

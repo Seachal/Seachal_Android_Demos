@@ -183,7 +183,7 @@ class WebViewMenuActivity : AppCompatActivity() {
             add(StartActivityBean(
                 "🔄 动态屏幕方向控制浏览器",
                 "支持网页动态控制屏幕方向：拍照时锁定竖屏，其他时候支持横竖屏切换",
-                DynamicOrientationWebViewActivity::class.java
+                DynamicCaptureWebViewActivity::class.java
             ))
         }
     }

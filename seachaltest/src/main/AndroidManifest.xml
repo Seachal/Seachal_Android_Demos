@@ -487,6 +487,15 @@
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:screenOrientation="portrait"
             android:theme="@style/Theme.AppCompat.NoActionBar" />
+
+        <!-- 新的动态拍照 WebView 容器 -->
+        <activity
+            android:name=".webview.DynamicCaptureWebViewActivity"
+            android:exported="false"
+            android:label="🔄 动态屏幕方向控制浏览器"
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|uiMode"
+            android:screenOrientation="unspecified"
+            android:theme="@style/AppTheme" />
             
         <!-- 动态屏幕方向控制的 WebView 容器 Activity -->
         <activity
