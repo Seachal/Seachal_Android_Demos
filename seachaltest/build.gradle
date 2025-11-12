@@ -37,6 +37,15 @@ android {
     kotlinOptions {
         jvmTarget = '1.8'
     }
+    
+    // 启用 Jetpack Compose
+    buildFeatures {
+        compose true
+    }
+    
+    composeOptions {
+        kotlinCompilerExtensionVersion = '1.4.3'
+    }
 }
 
 dependencies {
@@ -133,4 +142,21 @@ dependencies {
     
     // 数学公式渲染支持（可选）
     // implementation 'org.scilab.forge:jlatexmath:1.0.7'
+    
+    // Jetpack Compose 依赖
+    def compose_version = '1.4.3'
+    implementation "androidx.compose.ui:ui:$compose_version"
+    implementation "androidx.compose.ui:ui-tooling:$compose_version"
+    implementation "androidx.compose.ui:ui-tooling-preview:$compose_version"
+    implementation "androidx.compose.foundation:foundation:$compose_version"
+    implementation "androidx.compose.material:material:$compose_version"
+    implementation "androidx.compose.runtime:runtime:$compose_version"
+    implementation "androidx.compose.runtime:runtime-livedata:$compose_version"
+    
+    // Compose Activity 支持
+    implementation 'androidx.activity:activity-compose:1.7.2'
+    
+    // Compose 预览支持
+    debugImplementation "androidx.compose.ui:ui-tooling:$compose_version"
+    debugImplementation "androidx.compose.ui:ui-test-manifest:$compose_version"
 }

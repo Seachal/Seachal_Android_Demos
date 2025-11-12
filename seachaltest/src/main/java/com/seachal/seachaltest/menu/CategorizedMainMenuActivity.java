@@ -67,6 +67,7 @@ import com.seachal.seachaltest.bundle.Bundle2AActivity;
 import com.seachal.seachaltest.bundle.BundleAActivity;
 import com.seachal.seachaltest.dialogfragment.DialogFragmentTestActivity;
 import com.seachal.seachaltest.dialogfragment.ShareSeparatedDialogTestActivity;
+import com.seachal.seachaltest.dialogfragment.ShareSeparatedComposeTestActivity;
 import com.seachal.seachaltest.floatrv.RvFloatActivity;
 import com.seachal.seachaltest.floatrv.WithAppBarLayout2;
 import com.seachal.seachaltest.floatrv.behavior.RvFloatBehaviorActivity;
@@ -313,6 +314,7 @@ public class CategorizedMainMenuActivity extends AppCompatActivity {
         dialogCategory.addActivity(new StartActivityBean("对话框测试", "各种对话框的使用方法", DialogTestActivity.class));
         dialogCategory.addActivity(new StartActivityBean("DialogFragment测试", "使用DialogFragment创建对话框", DialogFragmentTestActivity.class));
         dialogCategory.addActivity(new StartActivityBean("分享弹窗测试（分离式设计）", "测试点击灰色背景关闭弹窗功能，包含多个独立白色区域", ShareSeparatedDialogTestActivity.class));
+        dialogCategory.addActivity(new StartActivityBean("分享弹窗测试（Compose版本）", "使用Jetpack Compose实现的分享弹窗，声明式UI", ShareSeparatedComposeTestActivity.class));
         dialogCategory.addActivity(new StartActivityBean("PopupWindow示例", "各种PopupWindow的使用方法和效果展示", com.seachal.seachaltest.popupwindow.PopupWindowMenuActivity.class));
         categories.add(dialogCategory);
 
