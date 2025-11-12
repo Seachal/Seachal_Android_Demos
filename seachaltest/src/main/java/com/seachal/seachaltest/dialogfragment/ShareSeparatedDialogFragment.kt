@@ -38,12 +38,14 @@ class ShareSeparatedDialogFragment : DialogFragment() {
 
     private lateinit var dialogRoot: View
     private lateinit var cardContent: CardView
-    private lateinit var cardQrcode: CardView
-    private lateinit var cardShareActions: CardView
+    private lateinit var bottomActionContainer: View
     private lateinit var tvTitle: TextView
     private lateinit var tvDeadline: TextView
     private lateinit var ivQrcode: ImageView
-    private lateinit var tvCancel: TextView
+    private lateinit var dialogCancel: TextView
+    private lateinit var wechatLL: View
+    private lateinit var qqLL: View
+    private lateinit var copyLinkLL: View
 
     /**
      * 资料信息
@@ -146,12 +148,14 @@ class ShareSeparatedDialogFragment : DialogFragment() {
     private fun initViews(view: View) {
         dialogRoot = view.findViewById(R.id.dialog_root)
         cardContent = view.findViewById(R.id.card_content)
-        cardQrcode = view.findViewById(R.id.card_qrcode)
-        cardShareActions = view.findViewById(R.id.card_share_actions)
+        bottomActionContainer = view.findViewById(R.id.bottom_action_container)
         tvTitle = view.findViewById(R.id.tv_title)
         tvDeadline = view.findViewById(R.id.tv_deadline)
         ivQrcode = view.findViewById(R.id.iv_qrcode)
-        tvCancel = view.findViewById(R.id.tv_cancel)
+        dialogCancel = view.findViewById(R.id.dialog_cancel)
+        wechatLL = view.findViewById(R.id.wechat_LL)
+        qqLL = view.findViewById(R.id.QQ_LL)
+        copyLinkLL = view.findViewById(R.id.copy_link_LL)
     }
 
     /**
@@ -166,42 +170,38 @@ class ShareSeparatedDialogFragment : DialogFragment() {
 
         // 2. 资料卡片点击事件 - 阻止事件向上传递（不关闭弹窗）
         cardContent.setOnClickListener {
-            Toast.makeText(context, "点击了资料卡片区域（不关闭）", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "点击了图片区域（不关闭）", Toast.LENGTH_SHORT).show()
             // 不做任何操作，只是消费掉点击事件，防止向上传递到 dialogRoot
         }
 
-        // 3. 二维码卡片点击事件 - 阻止事件向上传递（不关闭弹窗）
-        cardQrcode.setOnClickListener {
-            Toast.makeText(context, "点击了二维码区域（不关闭）", Toast.LENGTH_SHORT).show()
+        // 3. 底部操作区域点击事件 - 阻止事件向上传递（不关闭弹窗）
+        bottomActionContainer.setOnClickListener {
+            Toast.makeText(context, "点击了底部操作区域（不关闭）", Toast.LENGTH_SHORT).show()
             // 不做任何操作，只是消费掉点击事件
         }
 
-        // 4. 分享操作卡片点击事件 - 阻止事件向上传递（不关闭弹窗）
-        cardShareActions.setOnClickListener {
-            Toast.makeText(context, "点击了分享操作区域（不关闭）", Toast.LENGTH_SHORT).show()
-            // 不做任何操作，只是消费掉点击事件
-        }
-
-        // 5. 取消按钮点击事件
-        tvCancel.setOnClickListener {
+        // 4. 取消按钮点击事件
+        dialogCancel.setOnClickListener {
             Toast.makeText(context, "点击了取消按钮", Toast.LENGTH_SHORT).show()
             dismiss()
         }
 
-        // 6. 分享按钮点击事件
-        view?.findViewById<View>(R.id.ll_share_wechat)?.setOnClickListener {
+        // 5. 微信分享按钮点击事件
+        wechatLL.setOnClickListener {
             Toast.makeText(context, "点击了微信分享", Toast.LENGTH_SHORT).show()
             // 这里可以添加实际的分享逻辑
         }
 
-        view?.findViewById<View>(R.id.ll_save_image)?.setOnClickListener {
-            Toast.makeText(context, "点击了保存图片", Toast.LENGTH_SHORT).show()
-            // 这里可以添加保存图片逻辑
-        }
-
-        view?.findViewById<View>(R.id.ll_share_qq)?.setOnClickListener {
+        // 6. QQ分享按钮点击事件
+        qqLL.setOnClickListener {
             Toast.makeText(context, "点击了QQ分享", Toast.LENGTH_SHORT).show()
             // 这里可以添加QQ分享逻辑
+        }
+
+        // 7. 保存图片按钮点击事件
+        copyLinkLL.setOnClickListener {
+            Toast.makeText(context, "点击了保存图片", Toast.LENGTH_SHORT).show()
+            // 这里可以添加保存图片逻辑
         }
     }
 

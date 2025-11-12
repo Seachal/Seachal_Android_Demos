@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 保存图片图标 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="54dp"
+    android:height="54dp"
+    android:viewportWidth="54"
+    android:viewportHeight="54">
+    
+    <!-- 背景圆形 -->
+    <path
+        android:fillColor="#FF6B00"
+        android:pathData="M27,0C41.9,0 54,12.1 54,27C54,41.9 41.9,54 27,54C12.1,54 0,41.9 0,27C0,12.1 12.1,0 27,0Z" />
+    
+    <!-- 向下箭头 - 垂直线 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M25.5,16h3v18h-3z" />
+    
+    <!-- 箭头 - 左边 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M20,28l7,7l0,-4.24l-2.76,-2.76z" />
+    
+    <!-- 箭头 - 右边 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M34,28l-7,7l0,-4.24l2.76,-2.76z" />
+    
+    <!-- 底部横线 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M17,37h20v3h-20z" />
+</vector>

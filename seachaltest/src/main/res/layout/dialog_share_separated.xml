@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 
-    分享弹窗布局 - 分离式设计
-    包含两个独立的白色区域：
-    1. 顶部：资料卡片区域
-    2. 中间：二维码图片区域
-    3. 底部：分享操作区域
+    分享弹窗布局 - 重新设计版本
+    上方：图片区域（资料卡片 + 二维码）
+    下方：底部对齐屏幕底部的分享操作区域
     其他灰色区域点击可以取消弹窗
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -17,120 +15,87 @@
     android:clickable="true"
     android:focusable="true">
 
-    <!-- 整体内容容器 - 垂直居中 -->
-    <LinearLayout
+    <!-- 上方：图片区域 - 垂直居中 -->
+    <androidx.cardview.widget.CardView
+        android:id="@+id/card_content"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:orientation="vertical"
-        android:paddingStart="48dp"
-        android:paddingEnd="48dp">
+        android:layout_marginStart="48dp"
+        android:layout_marginEnd="48dp"
+        android:layout_marginBottom="90dp"
+        android:clickable="true"
+        android:focusable="true"
+        app:cardBackgroundColor="@color/white"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="8dp">
 
-        <!-- 资料卡片区域 - 上半部分 -->
-        <androidx.cardview.widget.CardView
-            android:id="@+id/card_content"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="8dp"
-            app:cardBackgroundColor="@color/white"
-            android:clickable="true"
-            android:focusable="true">
+            android:orientation="vertical"
+            android:padding="24dp">
 
+            <!-- Logo和作业标题 -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="24dp">
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-                <!-- Logo和作业标题 -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical">
+                <ImageView
+                    android:id="@+id/iv_logo"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="Logo"
+                    android:src="@mipmap/ic_launcher" />
 
-                    <ImageView
-                        android:id="@+id/iv_logo"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:src="@mipmap/ic_launcher"
-                        android:contentDescription="@string/app_name" />
+                <View
+                    android:layout_width="1dp"
+                    android:layout_height="24dp"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginEnd="16dp"
+                    android:background="#BABABA" />
 
-                    <View
-                        android:layout_width="1dp"
-                        android:layout_height="24dp"
-                        android:layout_marginStart="16dp"
-                        android:layout_marginEnd="16dp"
-                        android:background="#BABABA" />
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="作业"
-                        android:textColor="#1A1A1A"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <!-- 资料标题 -->
                 <TextView
-                    android:id="@+id/tv_title"
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
-                    android:text="内蒙古四子王旗宽高实验学校等校联考高一上学期期中考试语文试题"
+                    android:layout_weight="1"
+                    android:text="作业"
                     android:textColor="#1A1A1A"
-                    android:textSize="18sp"
-                    android:lineSpacingExtra="4dp"
-                    android:maxLines="3"
-                    android:ellipsize="end" />
-
-                <!-- 截止日期 -->
-                <TextView
-                    android:id="@+id/tv_deadline"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:text="截止日期：2025.12.16"
-                    android:textColor="#7E7E7E"
-                    android:textSize="14sp"
-                    android:gravity="center" />
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
             </LinearLayout>
-        </androidx.cardview.widget.CardView>
 
-        <!-- 间距 - 点击此区域可以关闭弹窗 -->
-        <Space
-            android:layout_width="match_parent"
-            android:layout_height="32dp" />
+            <!-- 资料标题 -->
+            <TextView
+                android:id="@+id/tv_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:ellipsize="end"
+                android:lineSpacingExtra="4dp"
+                android:maxLines="3"
+                android:text="内蒙古四子王旗宽高实验学校等校联考高一上学期期中考试语文试题"
+                android:textColor="#1A1A1A"
+                android:textSize="18sp" />
 
-        <!-- 二维码图片区域 - 中间部分 -->
-        <androidx.cardview.widget.CardView
-            android:id="@+id/card_qrcode"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="8dp"
-            app:cardBackgroundColor="@color/white"
-            android:clickable="true"
-            android:focusable="true">
-
+            <!-- 二维码区域 -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="32dp"
-                android:gravity="center">
+                android:layout_marginTop="24dp"
+                android:gravity="center"
+                android:orientation="vertical">
 
                 <!-- 二维码图片 -->
                 <ImageView
                     android:id="@+id/iv_qrcode"
                     android:layout_width="220dp"
                     android:layout_height="220dp"
-                    android:src="@mipmap/ic_launcher"
+                    android:contentDescription="二维码"
                     android:scaleType="fitCenter"
-                    android:contentDescription="二维码" />
+                    android:src="@mipmap/ic_launcher" />
 
                 <!-- 提示文字 -->
                 <TextView
@@ -141,134 +106,150 @@
                     android:textColor="#000000"
                     android:textSize="14sp" />
             </LinearLayout>
-        </androidx.cardview.widget.CardView>
 
-        <!-- 间距 -->
-        <Space
+            <!-- 截止日期 -->
+            <TextView
+                android:id="@+id/tv_deadline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center"
+                android:text="截止日期：2025.12.16"
+                android:textColor="#7E7E7E"
+                android:textSize="14sp" />
+        </LinearLayout>
+    </androidx.cardview.widget.CardView>
+
+    <!-- 底部：分享操作区域 - 对齐屏幕底部 -->
+    <FrameLayout
+        android:id="@+id/bottom_action_container"
+        android:layout_width="match_parent"
+        android:layout_height="171dp"
+        android:layout_gravity="bottom"
+        android:background="@color/c_f0f0f0"
+        android:clickable="true"
+        android:focusable="true">
+
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="32dp" />
+            android:layout_height="match_parent"
+            android:orientation="vertical">
 
-        <!-- 底部分享操作区域 -->
-        <androidx.cardview.widget.CardView
-            android:id="@+id/card_share_actions"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="8dp"
-            app:cardBackgroundColor="@color/white"
-            android:clickable="true"
-            android:focusable="true">
-
+            <!-- 分享选项 -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:padding="24dp"
-                android:gravity="center">
+                android:layout_marginTop="22dp"
+                android:orientation="horizontal">
 
                 <!-- 微信分享 -->
                 <LinearLayout
-                    android:id="@+id/ll_share_wechat"
+                    android:id="@+id/wechat_LL"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:gravity="center_horizontal"
                     android:orientation="vertical"
-                    android:gravity="center"
-                    android:padding="8dp"
                     android:clickable="true"
                     android:focusable="true"
-                    android:background="?attr/selectableItemBackground">
+                    android:background="?attr/selectableItemBackground"
+                    android:padding="8dp">
 
                     <ImageView
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:src="@android:drawable/ic_menu_share"
-                        android:tint="#00C800"
-                        android:contentDescription="微信" />
+                        android:layout_width="54dp"
+                        android:layout_height="54dp"
+                        android:src="@drawable/icon_wechat_share"
+                        android:contentDescription="微信分享" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_gravity="center_horizontal"
                         android:layout_marginTop="8dp"
                         android:text="微信"
-                        android:textColor="#666666"
-                        android:textSize="12sp" />
-                </LinearLayout>
-
-                <!-- 保存图片 -->
-                <LinearLayout
-                    android:id="@+id/ll_save_image"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:padding="8dp"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:background="?attr/selectableItemBackground">
-
-                    <ImageView
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:src="@android:drawable/ic_menu_save"
-                        android:tint="#FF6B00"
-                        android:contentDescription="保存图片" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:text="保存图片"
-                        android:textColor="#666666"
+                        android:textColor="@color/common33"
                         android:textSize="12sp" />
                 </LinearLayout>
 
                 <!-- QQ分享 -->
                 <LinearLayout
-                    android:id="@+id/ll_share_qq"
+                    android:id="@+id/QQ_LL"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:gravity="center_horizontal"
                     android:orientation="vertical"
-                    android:gravity="center"
-                    android:padding="8dp"
                     android:clickable="true"
                     android:focusable="true"
-                    android:background="?attr/selectableItemBackground">
+                    android:background="?attr/selectableItemBackground"
+                    android:padding="8dp">
 
                     <ImageView
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:src="@android:drawable/ic_menu_send"
-                        android:tint="#1296DB"
-                        android:contentDescription="QQ" />
+                        android:layout_width="54dp"
+                        android:layout_height="54dp"
+                        android:src="@drawable/icon_qq_share"
+                        android:contentDescription="QQ分享" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_gravity="center_horizontal"
                         android:layout_marginTop="8dp"
                         android:text="QQ"
-                        android:textColor="#666666"
+                        android:textColor="@color/common33"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <!-- 保存图片 -->
+                <LinearLayout
+                    android:id="@+id/copy_link_LL"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:visibility="visible"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="?attr/selectableItemBackground"
+                    android:padding="8dp"
+                    tools:visibility="visible">
+
+                    <ImageView
+                        android:layout_width="54dp"
+                        android:layout_height="54dp"
+                        android:src="@drawable/t_icon_save_image"
+                        android:contentDescription="保存图片" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginTop="8dp"
+                        android:text="保存图片"
+                        android:textColor="@color/common33"
                         android:textSize="12sp" />
                 </LinearLayout>
             </LinearLayout>
-        </androidx.cardview.widget.CardView>
 
-        <!-- 底部取消按钮区域 -->
-        <TextView
-            android:id="@+id/tv_cancel"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="取消"
-            android:textColor="@color/white"
-            android:textSize="16sp"
-            android:gravity="center"
-            android:padding="16dp"
-            android:clickable="true"
-            android:focusable="true"
-            android:background="?attr/selectableItemBackground" />
-    </LinearLayout>
+            <!-- 取消按钮 -->
+            <TextView
+                android:id="@+id/dialog_cancel"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginStart="13dp"
+                android:layout_marginTop="15dp"
+                android:layout_marginEnd="13dp"
+                android:layout_marginBottom="10dp"
+                android:background="@drawable/shape_bg_white_20dp"
+                android:gravity="center"
+                android:text="取消"
+                android:textColor="@color/common33"
+                android:textSize="14sp"
+                android:clickable="true"
+                android:focusable="true" />
+        </LinearLayout>
+    </FrameLayout>
+
 </FrameLayout>
-
