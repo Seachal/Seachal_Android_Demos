@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 分享弹窗测试界面布局 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="24dp"
+    android:background="@color/white">
+
+    <!-- 标题说明 -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="分享弹窗测试说明"
+        android:textColor="#1A1A1A"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        android:gravity="center" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="测试要点："
+        android:textColor="#333333"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="1. 弹窗包含三个独立的白色区域\n   · 资料卡片区域（顶部）\n   · 二维码区域（中间）\n   · 分享操作区域（底部）"
+        android:textColor="#666666"
+        android:textSize="14sp"
+        android:lineSpacingExtra="4dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="2. 点击灰色背景区域可以关闭弹窗"
+        android:textColor="#666666"
+        android:textSize="14sp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="3. 点击白色内容区域不会关闭弹窗"
+        android:textColor="#666666"
+        android:textSize="14sp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="4. 点击取消按钮可以关闭弹窗"
+        android:textColor="#666666"
+        android:textSize="14sp" />
+
+    <!-- 分割线 -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="24dp"
+        android:background="#E0E0E0" />
+
+    <!-- 测试按钮区域 -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="点击按钮测试弹窗："
+        android:textColor="#333333"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <!-- 按钮1：默认示例 -->
+    <Button
+        android:id="@+id/btn_show_dialog_1"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="显示示例1：默认弹窗"
+        android:textColor="@color/black"
+        android:textSize="16sp"
+        android:background="@color/orange_main"
+        android:padding="16dp"
+        style="?android:attr/buttonBarButtonStyle" />
+
+    <!-- 按钮2：自定义标题 -->
+    <Button
+        android:id="@+id/btn_show_dialog_2"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="显示示例2：自定义标题"
+        android:textColor="@color/black"
+        android:textSize="16sp"
+        android:background="@color/orange_main"
+        android:padding="16dp"
+        style="?android:attr/buttonBarButtonStyle" />
+
+    <!-- 按钮3：长标题测试 -->
+    <Button
+        android:id="@+id/btn_show_dialog_3"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="显示示例3：长标题测试"
+        android:textColor="@color/black"
+        android:textSize="16sp"
+        android:background="@color/orange_main"
+        android:padding="16dp"
+        style="?android:attr/buttonBarButtonStyle" />
+
+    <!-- 提示信息 -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="💡 提示：\n点击后会显示不同的弹窗示例，每个示例都会有 Toast 提示，帮助您理解点击事件的处理。"
+        android:textColor="#FF6B00"
+        android:textSize="13sp"
+        android:lineSpacingExtra="4dp"
+        android:padding="12dp"
+        android:background="#FFF5F0" />
+
+</LinearLayout>
+

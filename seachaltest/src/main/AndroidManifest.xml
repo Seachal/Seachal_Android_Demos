@@ -115,6 +115,9 @@
             android:name=".dialogfragment.DialogFragmentTestActivity"
             android:exported="false" />
         <activity
+            android:name=".dialogfragment.ShareSeparatedDialogTestActivity"
+            android:exported="false" />
+        <activity
             android:name=".layoutparams.LayoutParamsActivity"
             android:exported="false" />
         <activity
