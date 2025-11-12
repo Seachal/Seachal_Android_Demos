@@ -505,6 +505,14 @@
             android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|uiMode"
             android:screenOrientation="unspecified"
             android:theme="@style/AppTheme" />
+
+        <activity
+            android:name=".webview.OrientationSensorWebViewActivity"
+            android:exported="false"
+            android:label="🧭 Orientation 传感器演示"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppTheme" />
             
         <!-- FileProvider 配置 -->
         <provider

@@ -151,8 +151,8 @@ class DynamicCaptureWebViewActivity : AppCompatActivity() {
             allowFileAccessFromFileURLs = true
             allowUniversalAccessFromFileURLs = true
 
-            // 拍照/取景需要的能力
-            mediaPlaybackRequiresUserGesture = false
+            // mediaPlaybackRequiresUserGesture 是一个控制媒体播放行为的重要属性，当将其设置为 false 时，主要作用是允许网页中的媒体（如音频、视频）在不需要用户手动触发（如点击）的情况下自动播放。
+//            mediaPlaybackRequiresUserGesture = false
 
             // 视觉呈现
             useWideViewPort = true
@@ -271,14 +271,20 @@ class DynamicCaptureWebViewActivity : AppCompatActivity() {
      * 根据当前 URL 判断是否进入拍照页，作为锁屏兜底逻辑。
      */
     private fun evaluateUrlForOrientation(url: String) {
+        Log.d(TAG, "[URL检测] 开始检测URL: $url")
         val normalized = url.toLowerCase(Locale.ROOT)
         val hit = cameraUrlKeywords.any { normalized.contains(it) }
+        Log.d(TAG, "[URL检测] 关键字列表: $cameraUrlKeywords, 匹配结果: $hit")
         if (hit) {
+            Log.d(TAG, "[URL检测] 命中拍照页关键字，准备锁定竖屏")
             lockOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT, reason = "url-match")
             cameraModeActive = true
         } else if (cameraModeActive && isOrientationLocked) {
+            Log.d(TAG, "[URL检测] 离开拍照页，准备解锁屏幕方向")
             unlockOrientation(reason = "leave-camera-url")
             cameraModeActive = false
+        } else {
+            Log.d(TAG, "[URL检测] 无需操作 - cameraModeActive=$cameraModeActive, isOrientationLocked=$isOrientationLocked")
         }
     }
 
@@ -336,13 +342,16 @@ class DynamicCaptureWebViewActivity : AppCompatActivity() {
      * 锁定屏幕方向，记录状态并通知前端。
      */
     private fun lockOrientation(orientation: Int, reason: String = "") {
+        Log.d(TAG, "[锁定方向] 调用锁定 - 目标方向: ${orientationName(orientation)}, 原因: $reason")
+        Log.d(TAG, "[锁定方向] 当前状态 - 已锁定: $isOrientationLocked, 锁定方向: ${orientationName(currentLockedOrientation)}")
         if (isOrientationLocked && currentLockedOrientation == orientation) {
+            Log.d(TAG, "[锁定方向] 跳过 - 已经锁定为目标方向")
             return
         }
         requestedOrientation = orientation
         isOrientationLocked = true
         currentLockedOrientation = orientation
-        Log.d(TAG, "Lock orientation -> ${orientationName(orientation)} $reason")
+        Log.d(TAG, "[锁定方向] ✓ 成功锁定 -> ${orientationName(orientation)}, 原因: $reason")
         dispatchOrientationToWeb()
     }
 
@@ -350,11 +359,16 @@ class DynamicCaptureWebViewActivity : AppCompatActivity() {
      * 解锁屏幕方向，恢复自动旋转能力。
      */
     private fun unlockOrientation(reason: String = "") {
-        if (!isOrientationLocked) return
+        Log.d(TAG, "[解锁方向] 调用解锁 - 原因: $reason")
+        Log.d(TAG, "[解锁方向] 当前状态 - 已锁定: $isOrientationLocked")
+        if (!isOrientationLocked) {
+            Log.d(TAG, "[解锁方向] 跳过 - 当前未锁定")
+            return
+        }
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         isOrientationLocked = false
         currentLockedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-        Log.d(TAG, "Unlock orientation $reason")
+        Log.d(TAG, "[解锁方向] ✓ 成功解锁 - 原因: $reason, 恢复自动旋转")
         dispatchOrientationToWeb()
     }
 
@@ -379,7 +393,10 @@ class DynamicCaptureWebViewActivity : AppCompatActivity() {
      * 如果前端实现了新版本接口 (AndroidCaptureClient)，优先调用；否则回退到旧回调。
      */
     private fun dispatchOrientationToWeb() {
-        if (!::webView.isInitialized) return
+        if (!::webView.isInitialized) {
+            Log.d(TAG, "[通知前端] WebView未初始化，跳过")
+            return
+        }
         val orientation = getCurrentOrientation()
         val locked = if (isOrientationLocked) "true" else "false"
         val lockedOrientation = when (currentLockedOrientation) {
@@ -387,6 +404,9 @@ class DynamicCaptureWebViewActivity : AppCompatActivity() {
             ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE -> 2
             else -> 0
         }
+
+        Log.d(TAG, "[通知前端] 准备发送方向变化事件")
+        Log.d(TAG, "[通知前端] 参数 - 当前方向: ${orientationName(orientation)}($orientation), 是否锁定: $locked, 锁定方向: $lockedOrientation")
 
         val script = """
             (function() {
@@ -400,15 +420,25 @@ class DynamicCaptureWebViewActivity : AppCompatActivity() {
 
         webView.post {
             webView.evaluateJavascript(script, null)
+            Log.d(TAG, "[通知前端] ✓ JS脚本已执行")
         }
     }
 
     /**
      * 系统方向变化时同步通知前端。
+     *   在锁定竖屏的情况下， 屏幕旋转，  onConfigurationChanged并不会被执行。
      */
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        dispatchOrientationToWeb()
+        val newOrientation = when (newConfig.orientation) {
+            Configuration.ORIENTATION_PORTRAIT -> "竖屏"
+            Configuration.ORIENTATION_LANDSCAPE -> "横屏"
+            else -> "未知"
+        }
+        Log.d(TAG, "[系统回调] onConfigurationChanged - 新方向: $newOrientation")
+        Log.d(TAG, "[系统回调] 当前锁定状态 - 已锁定: $isOrientationLocked, 锁定方向: ${orientationName(currentLockedOrientation)}")
+//
+//        dispatchOrientationToWeb()
     }
 
     /** ActionBar 返回键事件，与物理返回键保持一致。 */
@@ -469,36 +499,46 @@ class DynamicCaptureWebViewActivity : AppCompatActivity() {
         /** 进入拍照模式：锁竖屏 + 更新 UI 提示 */
         @JavascriptInterface
         fun enterCameraMode() {
+            Log.d(TAG, "[JS调用] enterCameraMode - 前端请求进入拍照模式")
             runOnUiThread {
                 cameraModeActive = true
                 lockOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT, reason = "js-enter-camera")
                 Toast.makeText(this@DynamicCaptureWebViewActivity, "已进入拍照模式，屏幕锁定竖屏", Toast.LENGTH_SHORT).show()
+                Log.d(TAG, "[JS调用] enterCameraMode - 处理完成")
             }
         }
 
         /** 退出拍照模式：解锁屏幕并提示用户 */
         @JavascriptInterface
         fun exitCameraMode() {
+            Log.d(TAG, "[JS调用] exitCameraMode - 前端请求退出拍照模式")
             runOnUiThread {
                 cameraModeActive = false
                 unlockOrientation("js-exit-camera")
                 Toast.makeText(this@DynamicCaptureWebViewActivity, "已退出拍照模式，恢复自动旋转", Toast.LENGTH_SHORT).show()
+                Log.d(TAG, "[JS调用] exitCameraMode - 处理完成")
             }
         }
 
         /** 告知原生当前页面状态，作为锁屏/解锁兜底 */
         @JavascriptInterface
         fun notifyPageState(state: String?) {
+            Log.d(TAG, "[JS调用] notifyPageState - 前端通知页面状态: $state")
             val pageState = state?.toLowerCase(Locale.ROOT) ?: return
             runOnUiThread {
                 when (pageState) {
                     "camera", "capture", "shoot" -> {
+                        Log.d(TAG, "[JS调用] notifyPageState - 识别为拍照状态，准备锁定")
                         cameraModeActive = true
                         lockOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT, reason = "js-page-state")
                     }
                     "result", "review", "list", "default" -> {
+                        Log.d(TAG, "[JS调用] notifyPageState - 识别为非拍照状态，准备解锁")
                         cameraModeActive = false
                         unlockOrientation("js-page-state")
+                    }
+                    else -> {
+                        Log.d(TAG, "[JS调用] notifyPageState - 未识别的状态: $pageState")
                     }
                 }
             }

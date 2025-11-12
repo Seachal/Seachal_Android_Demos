@@ -185,6 +185,13 @@ class WebViewMenuActivity : AppCompatActivity() {
                 "支持网页动态控制屏幕方向：拍照时锁定竖屏，其他时候支持横竖屏切换",
                 DynamicCaptureWebViewActivity::class.java
             ))
+
+            // Orientation 传感器能力演示
+            add(StartActivityBean(
+                "🧭 Orientation 传感器演示",
+                "验证在 Activity 锁屏后，原生仍可通过 OrientationEventListener 与传感器融合获取物理方向",
+                OrientationSensorWebViewActivity::class.java
+            ))
         }
     }
     

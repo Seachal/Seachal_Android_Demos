@@ -178,6 +178,15 @@
         let lastOrientation = 1;     // 记录最近一次下发的方向，避免重复刷新
         let capturedDataUrl = '';    // 保存拍摄结果的 DataURL
 
+        // 统一日志输出函数
+        function log(tag, message) {
+            const logMsg = `[前端-${tag}] ${message}`;
+            console.log(logMsg);
+            if (AndroidCaptureBridge.log) {
+                AndroidCaptureBridge.log(logMsg);
+            }
+        }
+
         // 缓存页面核心 DOM 节点
         const sectionIntro = document.getElementById('sectionIntro');
         const sectionCapture = document.getElementById('sectionCapture');
@@ -199,11 +208,15 @@
          * 返回介绍页：停止相机、通知原生退出拍照模式。
          */
         function gotoIntroPage() {
+            log('页面切换', '准备返回介绍页');
             stopCamera();
             cameraMode = false;
+            log('桥接调用', '调用 exitCameraMode()');
             AndroidCaptureBridge.exitCameraMode?.();
+            log('桥接调用', '调用 notifyPageState(default)');
             AndroidCaptureBridge.notifyPageState?.('default');
             showSection(sectionIntro);
+            log('页面切换', '已显示介绍页');
         }
 
         /**
@@ -211,48 +224,63 @@
          * @param isRetry 是否重新拍摄，用于提示文案。
          */
         function gotoCapturePage(isRetry = false) {
+            log('页面切换', `准备进入拍照页 (重拍: ${isRetry})`);
             showSection(sectionCapture);
             cameraMode = true;
+            log('桥接调用', '调用 enterCameraMode() - 请求锁定竖屏');
             AndroidCaptureBridge.enterCameraMode?.();
+            log('桥接调用', '调用 notifyPageState(camera)');
             AndroidCaptureBridge.notifyPageState?.('camera');
             AndroidCaptureBridge.showToast?.(isRetry ? '请重新拍摄' : '已进入拍照模式');
             startCamera();
             updateStatus();
+            log('页面切换', '已显示拍照页，相机启动中');
         }
 
         /**
          * 离开拍照页：停止摄像头并恢复默认状态。
          */
         function leaveCapturePage() {
+            log('页面切换', '用户点击退出拍照页');
             stopCamera();
             cameraMode = false;
+            log('桥接调用', '调用 exitCameraMode() - 请求解锁屏幕');
             AndroidCaptureBridge.exitCameraMode?.();
+            log('桥接调用', '调用 notifyPageState(default)');
             AndroidCaptureBridge.notifyPageState?.('default');
             showSection(sectionIntro);
+            log('页面切换', '已返回介绍页');
         }
 
         /**
          * 拍照动作：将 video 当前帧绘制到 canvas，再生成图片展示于结果页。
          */
         function capturePhoto() {
+            log('拍照动作', '用户点击拍照按钮');
             const video = document.getElementById('cameraPreview');
             if (!mediaStream || video.readyState < 2) {
+                log('拍照动作', `相机未准备好 - mediaStream: ${!!mediaStream}, readyState: ${video.readyState}`);
                 alert('相机尚未准备好，请稍候再试');
                 return;
             }
             try {
+                log('拍照动作', `开始截取画面 - 尺寸: ${video.videoWidth}x${video.videoHeight}`);
                 const canvas = document.createElement('canvas');
                 canvas.width = video.videoWidth;
                 canvas.height = video.videoHeight;
                 const ctx = canvas.getContext('2d');
                 ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
                 capturedDataUrl = canvas.toDataURL('image/jpeg', 0.9);
+                log('拍照动作', '图片生成成功，准备展示结果');
                 stopCamera();
+                log('桥接调用', '调用 exitCameraMode() - 拍照完成，解锁屏幕');
                 AndroidCaptureBridge.exitCameraMode?.();
+                log('桥接调用', '调用 notifyPageState(result)');
                 AndroidCaptureBridge.notifyPageState?.('result');
                 showResultPage();
             } catch (err) {
                 console.error('拍照失败', err);
+                log('拍照动作', `拍照失败: ${err.message}`);
                 AndroidCaptureBridge.showToast?.('拍照失败，请重试');
             }
         }
@@ -321,13 +349,19 @@
          */
         window.AndroidCaptureClient = {
             onOrientationChanged(orientation, locked, lockedOrientation) {
+                const orientationText = orientation === 1 ? '竖屏' : (orientation === 2 ? '横屏' : '未知');
+                const lockedText = locked ? '已锁定' : '未锁定';
+                log('原生回调', `onOrientationChanged - 方向: ${orientationText}(${orientation}), 锁定: ${lockedText}, 锁定方向: ${lockedOrientation}`);
+                
                 lastOrientation = orientation || lastOrientation;
                 updateStatus();
                 if (!cameraFrame || !orientationInfo) return;
                 if (orientation === 2) {
+                    log('UI更新', '检测到横屏，缩小取景框');
                     cameraFrame.style.transform = 'translate(-50%, -50%) scale(0.8)';
                     orientationInfo.innerText = locked ? '方向: 横屏 (锁定)' : '方向: 横屏';
                 } else {
+                    log('UI更新', '检测到竖屏，恢复取景框大小');
                     cameraFrame.style.transform = 'translate(-50%, -50%) scale(1)';
                     orientationInfo.innerText = locked ? '方向: 竖屏 (锁定)' : '方向: 竖屏';
                 }
@@ -343,6 +377,7 @@
             const portrait = Math.abs(event.beta) > Math.abs(event.gamma);
             const orientation = portrait ? 1 : 2;
             if (orientation !== lastOrientation) {
+                log('重力感应', `检测到方向变化 - beta: ${event.beta.toFixed(1)}, gamma: ${event.gamma.toFixed(1)}, 判定为: ${orientation === 1 ? '竖屏' : '横屏'}`);
                 lastOrientation = orientation;
                 window.AndroidCaptureClient.onOrientationChanged(
                     orientation,
@@ -368,6 +403,7 @@
         });
 
         // 初始化默认展示介绍页
+        log('初始化', '页面加载完成，显示介绍页');
         gotoIntroPage();
     </script>
 </body>
