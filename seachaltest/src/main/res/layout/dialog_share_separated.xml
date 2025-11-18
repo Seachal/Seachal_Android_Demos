@@ -11,7 +11,7 @@
     android:id="@+id/dialog_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@android:color/transparent"
+    android:background="#80000000"
     android:clickable="true"
     android:focusable="true">
 
@@ -75,7 +75,7 @@
                 android:layout_marginTop="24dp"
                 android:ellipsize="end"
                 android:lineSpacingExtra="4dp"
-                android:maxLines="3"
+                android:maxLines="1"
                 android:text="内蒙古四子王旗宽高实验学校等校联考高一上学期期中考试语文试题"
                 android:textColor="#1A1A1A"
                 android:textSize="18sp" />
@@ -116,7 +116,7 @@
                 android:gravity="center"
                 android:text="截止日期：2025.12.16"
                 android:textColor="#7E7E7E"
-                android:textSize="14sp" />
+                android:textSize="@dimen/dp_px_20" />
         </LinearLayout>
     </androidx.cardview.widget.CardView>
 
@@ -124,7 +124,7 @@
     <FrameLayout
         android:id="@+id/bottom_action_container"
         android:layout_width="match_parent"
-        android:layout_height="171dp"
+        android:layout_height="wrap_content"
         android:layout_gravity="bottom"
         android:background="@color/c_f0f0f0"
         android:clickable="true"
@@ -132,7 +132,7 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="191dp"
             android:orientation="vertical">
 
             <!-- 分享选项 -->
