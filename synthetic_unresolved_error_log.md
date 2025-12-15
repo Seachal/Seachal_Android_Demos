@@ -1,19 +1,33 @@
 # Synthetic Unresolved Reference 错误修复日志
 
-## 2025-11-17: Compose Compiler 和 Kotlin 版本冲突修复
+## 2025-12-15: Kotlin Android Extensions 内部 API 不兼容错误修复
 
 ### 错误描述
-编译时出现两个关键错误:
-1. 无法找到 `androidx.compose:compose-compiler:1.4.3`
-2. Kotlin 标准库重复类冲突 (`kotlin-stdlib:1.8.10` 与 `kotlin-stdlib-jdk7/jdk8:1.6.21`)
+编译时出现严重的内部编译器错误:
+```
+java.lang.NoSuchMethodError: 'void org.jetbrains.kotlin.descriptors.impl.PropertyDescriptorImpl.<init>(...)'
+Exception while analyzing expression at (23,24) in EditTextMinAndMaxLengthActivity.kt
+```
+
+以及大量的 Kotlin 模块版本不兼容警告:
+```
+error: module was compiled with an incompatible version of Kotlin. 
+The binary version of its metadata is 1.8.0, expected version is 1.1.16.
+```
 
 ### 错误原因
-1. **Kotlin 版本不匹配**: 项目使用 Kotlin 1.4.32,但 Compose Compiler 1.4.3 需要 Kotlin 1.8.x
-2. **依赖传递冲突**: 某些传递依赖引入了旧版本的 `kotlin-stdlib-jdk7` 和 `kotlin-stdlib-jdk8`,与新版 `kotlin-stdlib` 产生重复类
+**核心问题**: Kotlin 版本混乱导致的严重不兼容
+
+1. **Kotlin Android Extensions 已废弃**: 该插件依赖的内部 API 在不同 Kotlin 版本间不兼容
+2. **版本混合冲突**: 
+   - 项目配置使用 Kotlin 1.4.32 (二进制版本 1.1.16)
+   - Compose 和 AndroidX 依赖需要 Kotlin 1.8.x (二进制版本 1.8.0)
+   - 导致运行时 NoSuchMethodError
+3. **Compose Compiler 不兼容**: Compose Compiler 1.4.3 无法与 Kotlin 1.4.32 配合使用
 
 ### 解决方案
 
-#### 1. 升级 Kotlin 版本
+#### 1. 升级 Kotlin 版本到 1.8.10
 修改 `build.gradle` (项目根目录):
 ```gradle
 ext {
@@ -21,8 +35,30 @@ ext {
 }
 ```
 
-#### 2. 统一 Kotlin 标准库版本
-在 `seachaltest/build.gradle` 的 dependencies 块中添加版本强制策略:
+**原因**: 
+- Compose Compiler 1.4.3 需要 Kotlin 1.8.x
+- AndroidX 库使用 Kotlin 1.8.x 编译
+- 避免二进制版本不兼容
+
+#### 2. 禁用 Kotlin Android Extensions
+修改 `seachaltest/build.gradle`:
+```gradle
+apply plugin: 'com.android.application'
+apply plugin: 'kotlin-android'
+// apply plugin: 'kotlin-android-extensions' // 已废弃,使用 ViewBinding 替代
+```
+
+**原因**: 该插件已被官方废弃,会导致版本冲突
+
+#### 3. 恢复 Compose Options 配置
+```gradle
+composeOptions {
+    kotlinCompilerExtensionVersion = '1.4.3'
+}
+```
+
+#### 4. 统一 Kotlin 标准库版本
+在 `seachaltest/build.gradle` 顶部添加(在 dependencies 之前):
 ```gradle
 // 统一 Kotlin 标准库版本,避免重复类冲突
 configurations.all {
@@ -35,12 +71,20 @@ configurations.all {
 ```
 
 ### 技术说明
+- **NoSuchMethodError**: 发生在编译器尝试使用不存在的构造函数时,典型的版本不兼容症状
+- **二进制兼容性**: Kotlin 1.1.16 (1.4.x) 与 1.8.0 (1.8.x) 不兼容
+- **Kotlin Android Extensions**: 自 Kotlin 1.4.20 废弃,1.8.0 完全移除支持
 - Kotlin 1.8.0+ 已将 jdk7/jdk8 的功能合并到主 stdlib 中
-- 使用 `resolutionStrategy.force` 强制所有传递依赖使用相同的 Kotlin 版本
-- Compose Compiler 1.4.3 与 Kotlin 1.8.10 完全兼容
+
+### 为什么不能使用 Kotlin 1.4.32?
+1. ❌ Kotlin Android Extensions 内部 API 已变更
+2. ❌ Compose 依赖需要 Kotlin 1.8.x
+3. ❌ AndroidX 库使用 Kotlin 1.8.x 编译
+4. ❌ 二进制版本不兼容导致运行时错误
 
 ### 验证方法
-运行 `./gradlew clean build` 或在 Android Studio 中同步项目
+1. Clean 项目: `./gradlew clean`
+2. Sync Gradle 或运行: `./gradlew build`
 
 ---
 
