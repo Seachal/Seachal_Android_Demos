@@ -455,7 +455,6 @@
         <activity
             android:name=".webview.WebViewH5FormSimpleActivity"
             android:screenOrientation="portrait"
-            android:theme="@style/WebViewTheme"
             android:windowSoftInputMode="stateHidden|adjustResize"
             android:label="更换银行卡" />
             
