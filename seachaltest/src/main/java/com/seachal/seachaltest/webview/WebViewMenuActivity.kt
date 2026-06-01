@@ -80,6 +80,18 @@ class WebViewMenuActivity : AppCompatActivity() {
                 "演示 Android 与 JavaScript 的双向通信，包括方法调用和数据传递",
                 JSInteractionActivity::class.java
             ))
+
+            add(StartActivityBean(
+                "WebView H5 表单（简洁版）",
+                "仅标题栏 + 全屏 WebView，加载更换银行卡 H5 模拟页",
+                WebViewH5FormSimpleActivity::class.java
+            ))
+
+            add(StartActivityBean(
+                "WebView H5 表单（完整版）",
+                "原生操作面板：远程 URL、一键填充、状态检查与提交回调",
+                WebViewH5FormTestActivity::class.java
+            ))
             
             // 文件操作示例
             add(StartActivityBean(

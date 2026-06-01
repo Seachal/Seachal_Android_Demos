@@ -434,10 +434,22 @@
             android:label="CheckBox和RadioButton示例" />
             
         <!-- HTML文件测试示例 - JavaScript调用Android返回值验证 -->
-        <activity 
+        <activity
             android:name=".webview.HtmlFileTestActivity"
             android:exported="false"
             android:label="HTML文件JS返回值测试" />
+
+        <!-- WebView H5 表单人工测试 - 更换银行卡模拟页（完整版） -->
+        <activity
+            android:name=".webview.WebViewH5FormTestActivity"
+            android:exported="false"
+            android:label="WebView H5表单测试" />
+
+        <!-- WebView H5 表单测试 - 简洁版（仅标题 + WebView） -->
+        <activity
+            android:name=".webview.WebViewH5FormSimpleActivity"
+            android:exported="false"
+            android:label="更换银行卡" />
             
         <!-- 进度条演示示例 -->
         <activity 

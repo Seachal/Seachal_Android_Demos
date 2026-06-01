@@ -415,6 +415,8 @@ public class CategorizedMainMenuActivity extends AppCompatActivity {
         webViewCategory.addActivity(new StartActivityBean("基础 WebView", "基本的网页加载和导航功能", com.seachal.seachaltest.webview.BasicWebViewActivity.class));
         webViewCategory.addActivity(new StartActivityBean("JavaScript 交互", "Android 与 JavaScript 双向通信", com.seachal.seachaltest.webview.JSInteractionActivity.class));
         webViewCategory.addActivity(new StartActivityBean("HTML文件JS返回值测试", "验证JavaScript能否获取Android方法返回值", com.seachal.seachaltest.webview.HtmlFileTestActivity.class));
+        webViewCategory.addActivity(new StartActivityBean("WebView H5 表单（简洁版）", "仅标题栏 + 全屏 WebView，加载更换银行卡模拟页", com.seachal.seachaltest.webview.WebViewH5FormSimpleActivity.class));
+        webViewCategory.addActivity(new StartActivityBean("WebView H5 表单（完整版）", "本地模拟 H5 表单，支持远程 URL 与一键填充/提交校验", com.seachal.seachaltest.webview.WebViewH5FormTestActivity.class));
         webViewCategory.addActivity(new StartActivityBean("进度条 WebView", "带加载进度显示的 WebView", com.seachal.seachaltest.webview.ProgressWebViewActivity.class));
         webViewCategory.addActivity(new StartActivityBean("文件操作", "WebView 文件上传下载功能", com.seachal.seachaltest.webview.FileOperationActivity.class));
         webViewCategory.addActivity(new StartActivityBean("缓存管理", "WebView 缓存策略和离线访问", com.seachal.seachaltest.webview.CacheWebViewActivity.class));

@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>学科网账号设置-更换银行卡</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            padding-bottom: 80px;
+        }
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 44px;
+            padding: 0 12px;
+            background: #fff;
+            border-bottom: 1px solid #eee;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .header .back, .header .close {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: #666;
+            cursor: pointer;
+        }
+        .header .title {
+            flex: 1;
+            text-align: center;
+            font-size: 16px;
+            font-weight: 500;
+        }
+        .tip-box {
+            margin: 12px;
+            padding: 10px 12px;
+            background: #fff7e6;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #d48806;
+            line-height: 1.5;
+        }
+        .tip-box::before { content: '🔊 '; }
+        .form-card {
+            margin: 0 12px;
+            background: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .form-row {
+            display: flex;
+            align-items: center;
+            min-height: 48px;
+            padding: 12px 16px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .form-row:last-child { border-bottom: none; }
+        .form-label {
+            width: 110px;
+            flex-shrink: 0;
+            font-size: 14px;
+            color: #333;
+        }
+        .form-value {
+            flex: 1;
+            font-size: 14px;
+            color: #999;
+            text-align: right;
+        }
+        .form-value.readonly { color: #333; }
+        .form-input {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 14px;
+            text-align: right;
+            color: #333;
+            background: transparent;
+        }
+        .form-input::placeholder { color: #ccc; }
+        .form-select-wrap {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            cursor: pointer;
+        }
+        .form-select-wrap .placeholder { color: #ccc; font-size: 14px; }
+        .form-select-wrap .value { color: #333; font-size: 14px; }
+        .form-select-wrap .arrow { margin-left: 4px; color: #ccc; }
+        select#provinceSelect {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+            pointer-events: none;
+        }
+        .footer-tip {
+            margin: 16px 12px;
+            font-size: 12px;
+            color: #999;
+            line-height: 1.6;
+        }
+        .submit-wrap {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding: 12px 24px 24px;
+            background: #fff;
+            box-shadow: 0 -2px 8px rgba(0,0,0,0.06);
+        }
+        #btnSubmit {
+            width: 100%;
+            height: 44px;
+            border: none;
+            border-radius: 22px;
+            font-size: 16px;
+            color: #fff;
+            background: #52c41a;
+            cursor: pointer;
+        }
+        #btnSubmit:disabled {
+            background: #d9d9d9;
+            color: #fff;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="back" onclick="history.back()">&lt;</div>
+        <div class="title">学科网账号设置-更换银行卡</div>
+        <div class="close" onclick="if(window.FormTestAPI) FormTestAPI.showToast('关闭');">&times;</div>
+    </div>
+
+    <div class="tip-box">
+        温馨提示：根据国家税务合规要求，一个身份证号只能绑定一张本人银行卡。
+    </div>
+
+    <div class="form-card">
+        <div class="form-row">
+            <span class="form-label">真实姓名</span>
+            <span class="form-value readonly" id="realName">**强</span>
+        </div>
+        <div class="form-row">
+            <span class="form-label">开户人身份证号</span>
+            <span class="form-value readonly" id="idNumber">***************217</span>
+        </div>
+        <div class="form-row">
+            <span class="form-label">开户手机号</span>
+            <input type="tel" class="form-input" id="phone" placeholder="请输入开户手机号" maxlength="11" />
+        </div>
+        <div class="form-row" id="provinceRow">
+            <span class="form-label">开户省份</span>
+            <div class="form-select-wrap" onclick="openProvincePicker()">
+                <span class="placeholder" id="provincePlaceholder">请选择开户省份</span>
+                <span class="value" id="provinceValue" style="display:none;"></span>
+                <span class="arrow">&gt;</span>
+            </div>
+            <select id="provinceSelect">
+                <option value="">请选择开户省份</option>
+                <option value="北京市">北京市</option>
+                <option value="上海市">上海市</option>
+                <option value="广东省">广东省</option>
+                <option value="浙江省">浙江省</option>
+                <option value="江苏省">江苏省</option>
+                <option value="四川省">四川省</option>
+            </select>
+        </div>
+        <div class="form-row">
+            <span class="form-label">银行卡号</span>
+            <input type="text" class="form-input" id="bankCard" placeholder="请输入银行卡号" maxlength="19" inputmode="numeric" />
+        </div>
+        <div class="form-row">
+            <span class="form-label">联系地址</span>
+            <input type="text" class="form-input" id="address" placeholder="请输入联系地址" />
+        </div>
+        <div class="form-row">
+            <span class="form-label">备注</span>
+            <input type="text" class="form-input" id="remark" placeholder="请输入备注" />
+        </div>
+    </div>
+
+    <p class="footer-tip">
+        确定提交后，将进行银行卡信息的校验，包括开户人姓名、身份证号、手机号和银行卡号！您每天最多能进行20次校验！
+    </p>
+
+    <div class="submit-wrap">
+        <button type="button" id="btnSubmit" disabled>确认修改</button>
+    </div>
+
+    <script>
+        (function() {
+            var phoneEl = document.getElementById('phone');
+            var provinceSelect = document.getElementById('provinceSelect');
+            var provincePlaceholder = document.getElementById('provincePlaceholder');
+            var provinceValue = document.getElementById('provinceValue');
+            var bankCardEl = document.getElementById('bankCard');
+            var addressEl = document.getElementById('address');
+            var remarkEl = document.getElementById('remark');
+            var btnSubmit = document.getElementById('btnSubmit');
+
+            function getProvince() {
+                return provinceSelect.value || '';
+            }
+
+            function setProvince(val) {
+                provinceSelect.value = val || '';
+                if (val) {
+                    provincePlaceholder.style.display = 'none';
+                    provinceValue.style.display = 'inline';
+                    provinceValue.textContent = val;
+                } else {
+                    provincePlaceholder.style.display = 'inline';
+                    provinceValue.style.display = 'none';
+                    provinceValue.textContent = '';
+                }
+            }
+
+            window.openProvincePicker = function() {
+                var options = [];
+                for (var i = 1; i < provinceSelect.options.length; i++) {
+                    options.push(provinceSelect.options[i].value);
+                }
+                var idx = prompt('请选择开户省份（输入序号）:\n' + options.map(function(o, i) { return (i + 1) + '. ' + o; }).join('\n'), '1');
+                if (idx !== null && idx !== '') {
+                    var n = parseInt(idx, 10);
+                    if (n >= 1 && n <= options.length) {
+                        setProvince(options[n - 1]);
+                        updateSubmitState();
+                    }
+                }
+            };
+
+            function isPhoneValid() {
+                return /^1\d{10}$/.test((phoneEl.value || '').trim());
+            }
+
+            function isBankCardValid() {
+                var card = (bankCardEl.value || '').replace(/\s/g, '');
+                return /^\d{16,19}$/.test(card);
+            }
+
+            function updateSubmitState() {
+                var enabled = isPhoneValid() && getProvince() !== '' && isBankCardValid();
+                btnSubmit.disabled = !enabled;
+            }
+
+            function collectFormData() {
+                return {
+                    realName: document.getElementById('realName').textContent,
+                    idNumber: document.getElementById('idNumber').textContent,
+                    phone: (phoneEl.value || '').trim(),
+                    province: getProvince(),
+                    bankCard: (bankCardEl.value || '').replace(/\s/g, ''),
+                    address: (addressEl.value || '').trim(),
+                    remark: (remarkEl.value || '').trim(),
+                    submitEnabled: !btnSubmit.disabled,
+                    timestamp: Date.now()
+                };
+            }
+
+            phoneEl.addEventListener('input', updateSubmitState);
+            bankCardEl.addEventListener('input', updateSubmitState);
+            provinceSelect.addEventListener('change', function() {
+                setProvince(provinceSelect.value);
+                updateSubmitState();
+            });
+
+            btnSubmit.addEventListener('click', function() {
+                if (btnSubmit.disabled) return;
+                var json = JSON.stringify(collectFormData());
+                if (window.FormTestAPI && typeof FormTestAPI.onFormSubmit === 'function') {
+                    FormTestAPI.onFormSubmit(json);
+                } else {
+                    alert('提交数据:\n' + json);
+                }
+            });
+
+            window.FormTestBridge = {
+                fillMockData: function() {
+                    phoneEl.value = '13800138000';
+                    setProvince('北京市');
+                    bankCardEl.value = '6222021234567890123';
+                    addressEl.value = '北京市海淀区测试路1号';
+                    remarkEl.value = '人工测试备注';
+                    updateSubmitState();
+                },
+                clearForm: function() {
+                    phoneEl.value = '';
+                    setProvince('');
+                    bankCardEl.value = '';
+                    addressEl.value = '';
+                    remarkEl.value = '';
+                    updateSubmitState();
+                },
+                getFormState: function() {
+                    return JSON.stringify(collectFormData());
+                },
+                clickSubmit: function() {
+                    if (!btnSubmit.disabled) {
+                        btnSubmit.click();
+                        return 'submitted';
+                    }
+                    return 'submit_disabled';
+                }
+            };
+
+            updateSubmitState();
+        })();
+    </script>
+</body>
+</html>
