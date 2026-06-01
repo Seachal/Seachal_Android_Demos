@@ -171,4 +171,10 @@
         <item name="colorAccent">#FF8A50</item>
     </style>
 
+    <style name="WebViewTheme" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowBackground">@color/transparent</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowTranslucentStatus">true</item>
+    </style>
+
 </resources>

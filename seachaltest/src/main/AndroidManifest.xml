@@ -446,9 +446,17 @@
             android:label="WebView H5表单测试" />
 
         <!-- WebView H5 表单测试 - 简洁版（仅标题 + WebView） -->
+<!--        <activity-->
+<!--            android:name=".webview.WebViewH5FormSimpleActivity"-->
+<!--            android:exported="false"-->
+<!--            android:label="更换银行卡" />-->
+
+
         <activity
             android:name=".webview.WebViewH5FormSimpleActivity"
-            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/WebViewTheme"
+            android:windowSoftInputMode="stateHidden|adjustResize"
             android:label="更换银行卡" />
             
         <!-- 进度条演示示例 -->
